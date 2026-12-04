@@ -3,6 +3,8 @@
 Interactive quiz based on a school research project about youth unemployment in Izmir.
 Тест по школьному исследовательскому проекту о безработице среди молодёжи в Измире.
 
+**Open the quiz / Открыть тест:** https://imbrickiy.github.io/izmir-youth-jobs-quiz/
+
 - English (original language) and Russian, switchable on the page.
 - Light and dark themes.
 - Add your own questions (saved in your browser), export/import them as JSON.
