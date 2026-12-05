@@ -7,7 +7,7 @@ Interactive quiz based on a school research project about youth unemployment in 
 
 - Styled as a paper exam sheet on a blue desk; English (original language) only.
 - Write your name on the form before starting; it appears in the sheet header.
-- Questions are shuffled every session; each answer is graded at once and locked.
+- Questions and answer options are shuffled every session; each answer is graded at once and locked.
 - Results: answer sheet of right/wrong marks, full review, and "Save as PDF".
 - Light and dark themes.
 - Add your own questions (saved in your browser), export/import them as JSON.

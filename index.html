@@ -6,7 +6,8 @@
   Тест только на английском (язык оригинала).
   Перед началом участник пишет имя в поле Name вверху бланка — оно
   показывается в шапке на всех листах и в сохранённом PDF.
-  Порядок вопросов перемешивается при каждом запуске теста.
+  Порядок вопросов и вариантов ответа перемешивается при каждом запуске теста
+  (в данных правильный ответ по-прежнему задаётся индексом в исходном списке).
   На экране итогов можно сохранить результаты в PDF (через окно печати
   браузера: принтер «Сохранить как PDF» / «Save as PDF»).
 
@@ -949,7 +950,7 @@ const UI = {
     intro: "Questions are based on the team's research: project goals, team roles, the school survey results, Ministry data, and the causes and consequences of unemployment.",
     metaCount: (n, c) => c ? `Questions: ${n} (including ${c} of your own)` : `Questions: ${n}`,
     metaName: "Write your name in the Name field at the top of the form, then press “Start quiz”.",
-    metaOne: "Each question has one correct answer. The order of questions is shuffled every time you start.",
+    metaOne: "Each question has one correct answer. Questions and answer options are shuffled every time you start.",
     namePlaceholder: "write your name here",
     nameRequired: "Please write your name at the top of the form before you start.",
     pdfTitle: "Save your results?",
@@ -1191,6 +1192,12 @@ function shuffled(items) {
   return copy;
 }
 
+/** Копия вопроса с вариантами в случайном порядке; correctAnswer указывает на тот же вариант. */
+function withShuffledOptions(q) {
+  const order = shuffled(q.options.map((_, i) => i));
+  return { ...q, options: order.map((i) => q.options[i]), correctAnswer: order.indexOf(q.correctAnswer) };
+}
+
 /** Имя из поля в шапке: без лишних пробелов, не длиннее NAME_MAX. */
 function readName() {
   return $("student-name").value.replace(/\s+/g, " ").trim().slice(0, NAME_MAX);
@@ -1216,9 +1223,10 @@ function confirmName() {
 
 function startQuiz() {
   if (!confirmName()) return;
-  // Новая сессия — новый порядок вопросов
+  // Новая сессия — новый порядок вопросов и вариантов ответа
   const list = shuffled(QUESTIONS.map((q) => ({ ...q, own: false }))
-    .concat(customQuestions.map((q) => ({ ...q, own: true }))));
+    .concat(customQuestions.map((q) => ({ ...q, own: true }))))
+    .map(withShuffledOptions);
   quiz = { list, index: 0, answers: new Array(list.length).fill(null) };
   onlyMistakes = false;
   showScreen("quiz");

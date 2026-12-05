@@ -475,6 +475,37 @@ test("Вопросы перемешиваются при каждом новом
   eq(r.notOriginal, true, "Порядок не совпадает с исходным");
 });
 
+test("Варианты ответа перемешиваются, правильный ответ остаётся тем же", async () => {
+  await fresh();
+  const r = await page(`
+    const original = (q) => QUESTIONS.find((x) => x.question === q.question);
+    const sessions = [];
+    let mismatches = 0, badSets = 0;
+    for (let k = 0; k < 4; k++) {
+      showScreen("start");
+      begin();
+      quiz.list.forEach((q) => {
+        const o = original(q);
+        if (tr(q.options[q.correctAnswer]) !== tr(o.options[o.correctAnswer])) mismatches++;
+        if (q.options.slice().sort().join("|") !== o.options.slice().sort().join("|")) badSets++;
+      });
+      // порядок вариантов каждого вопроса, в порядке исходного списка
+      sessions.push(QUESTIONS.map((o) => quiz.list.find((q) => q.question === o.question).options.join("|")).join("#"));
+    }
+    const moved = QUESTIONS.filter((o, i) => sessions.some(() => true) &&
+      [...Array(4).keys()].some((k) => sessions[k].split("#")[i] !== o.options.join("|"))).length;
+    // ответ по исходному правильному тексту засчитывается
+    showScreen("start"); begin();
+    answerAll((q) => q.options.indexOf(original(q).options[original(q).correctAnswer]));
+    return { mismatches, badSets, distinctSessions: new Set(sessions).size, moved, score: $$("score").textContent };
+  `);
+  eq(r.mismatches, 0, "Правильный вариант после перемешивания тот же");
+  eq(r.badSets, 0, "Набор вариантов не меняется");
+  assert(r.distinctSessions >= 3, `Порядок вариантов меняется между запусками (разных: ${r.distinctSessions} из 4)`);
+  assert(r.moved >= 18, `Варианты переставляются почти во всех вопросах (${r.moved} из 22)`);
+  eq(r.score, "22 of 22", "Ответы по исходному правильному тексту засчитываются");
+});
+
 test("«Try again» тоже перемешивает вопросы", async () => {
   await fresh();
   const r = await page(`
