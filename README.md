@@ -5,7 +5,10 @@ Interactive quiz based on a school research project about youth unemployment in 
 
 **Open the quiz / Открыть тест:** https://imbrickiy.github.io/izmir-youth-jobs-quiz/
 
-- English (original language) and Russian, switchable on the page.
+- Styled as a paper exam sheet on a blue desk; English (original language) only.
+- Write your name on the form before starting; it appears in the sheet header.
+- Questions are shuffled every session; each answer is graded at once and locked.
+- Results: answer sheet of right/wrong marks, full review, and "Save as PDF".
 - Light and dark themes.
 - Add your own questions (saved in your browser), export/import them as JSON.
 - One self-contained `index.html`: no server, libraries or network requests.

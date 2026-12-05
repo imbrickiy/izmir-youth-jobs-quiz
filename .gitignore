@@ -2,3 +2,4 @@
 *.pdf
 # Локальные настройки Claude Code
 .claude/
+gan-harness/
