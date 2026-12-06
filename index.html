@@ -3,28 +3,33 @@
   QUIZ: «Lack of job opportunities for young people within Izmir»
   Source: «Lack of job opportunities for young people within Izmir.docx»
 
-  Тест только на английском (язык оригинала).
+  Симуляция-тест на английском (язык оригинала).
   Перед началом участник пишет имя в поле Name вверху бланка — оно
   показывается в шапке на всех листах и в сохранённом PDF.
-  Порядок вопросов и вариантов ответа перемешивается при каждом запуске теста
-  (в данных правильный ответ по-прежнему задаётся индексом в исходном списке).
-  На экране итогов можно сохранить результаты в PDF (через окно печати
-  браузера: принтер «Сохранить как PDF» / «Save as PDF»).
+  10 этапов («Stage 1–10») идут строго по порядку файла; варианты ответа
+  перемешиваются при каждом запуске. Правильного ответа нет: сразу после
+  выбора показывается его последствие (Consequences) из файла.
+  В конце — путь выборов с последствиями и Final message; их можно
+  сохранить в PDF (окно печати браузера: принтер «Save as PDF»).
 
   ТЕМА. Кнопка в верхней панели переключает светлую и тёмную тему.
 
-  КАК ДОБАВИТЬ ВОПРОС
-  Найдите «const QUESTIONS» ниже и добавьте объект:
+  КАК ИЗМЕНИТЬ ЭТАП
+  Найдите «const QUESTIONS» ниже. Каждый этап:
 
     {
-      question: "Question text",
-      options: ["Option 1", "Option 2", "Option 3"],
-      correctAnswer: 1,   // индекс правильного варианта, счёт с НУЛЯ (здесь «Option 2»)
-      explanation: "Short explanation from the source"
+      stage: "Stage 1 — Title",
+      age: "Age 17",
+      situation: "Situation text",
+      question: "What do you choose?",
+      options: [
+        { text: "Option A", consequence: "What happens after A" },
+        { text: "Option B", consequence: "What happens after B" }
+      ],
+      next: "Next stage: ..."      // у последнего этапа вместо next — final: true
     },
 
-  Количество вопросов и вариантов (минимум 2) не ограничено.
-  Если в данных ошибка, страница покажет её с номером вопроса.
+  Если в данных ошибка, страница покажет её с номером этапа.
 -->
 <html lang="en">
 <head>
@@ -307,8 +312,7 @@
   .progress-fill { height: 100%; width: 0; background: repeating-linear-gradient(135deg, var(--pencil) 0 3px, transparent 3px 6px); border-right: 3px solid var(--pencil); transition: width .5s cubic-bezier(.3, .8, .3, 1); }
   .tally { list-style: none; margin: 0 0 16px; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
   .tally li { width: 14px; height: 14px; border: 1.5px solid var(--ink-soft); border-radius: 2px; transition: background-color .3s ease, border-color .3s ease, transform .3s ease; }
-  .tally li.is-ok { background: var(--ok); border-color: var(--ok); }
-  .tally li.is-bad { background: var(--bad); border-color: var(--bad); }
+  .tally li.is-done { background: var(--pencil); border-color: var(--pencil); }
   .tally li.is-skipped { border-style: dashed; background: repeating-linear-gradient(135deg, var(--pencil) 0 2px, transparent 2px 5px); }
   .tally li.is-current { border-color: var(--ink); border-width: 2.5px; transform: translateY(-2px); }
 
@@ -320,6 +324,10 @@
     flex: none; font-family: var(--mono); font-size: 2.1rem; font-weight: 700; line-height: 1; letter-spacing: -.04em;
     color: var(--paper); background: var(--ink); padding: 8px 8px 7px; border-radius: 2px; min-width: 2.6ch; text-align: center;
   }
+  .q-intro { flex: 1; min-width: 0; }
+  .q-stage { margin: 0; font-family: var(--mono); font-size: .8rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pencil); }
+  .q-age { margin: 2px 0 8px; font-family: var(--hand); font-size: 1.35rem; line-height: 1.2; color: var(--bad); transform: rotate(-1deg); display: inline-block; }
+  .q-situation { margin: 0 0 10px; font-size: 1.02rem; line-height: 1.55; }
   #question-text { padding-top: 2px; font-size: clamp(1.15rem, 3.2vw, 1.5rem); text-wrap: pretty; }
   #question-text:focus { outline: none; }
   #question-text:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
@@ -346,102 +354,49 @@
   .options:not(.is-locked) .option:hover .bubble { background: var(--ink); color: var(--paper); transform: scale(1.08); }
   .option input:focus-visible + .option-body { outline: 3px solid var(--focus); outline-offset: 1px; }
   .options.is-locked .option { cursor: default; }
-    .options.is-locked .option:not(.is-chosen):not(.is-correct) .bubble { border-style: dashed; background: transparent; }
-  .options.is-locked .option:not(.is-chosen):not(.is-correct) .option-text { color: var(--ink-soft); }
+    .options.is-locked .option:not(.is-chosen) .bubble { border-style: dashed; background: transparent; }
+  .options.is-locked .option:not(.is-chosen) .option-text { color: var(--ink-soft); }
 
   .option.is-chosen .bubble { background: var(--ink); color: var(--paper); }
-  .option.is-correct .bubble { background: var(--ok); border-color: var(--ok); color: #fff; }
-  .option.is-wrong .bubble { background: var(--bad); border-color: var(--bad); color: #fff; }
-  .option.is-correct .option-body { background: var(--ok-soft); }
-  .option.is-wrong .option-body { background: var(--bad-soft); }
-  .option.is-correct .option-text { color: var(--ok-ink); font-weight: 700; }
-  .option.is-wrong .option-text { text-decoration: line-through; text-decoration-color: var(--bad); text-decoration-thickness: 2px; color: var(--ink-soft); }
+  .option.is-chosen .option-body { background: repeating-linear-gradient(135deg, rgba(38, 58, 130, .08) 0 2px, transparent 2px 7px); }
+  .option.is-chosen .option-text { font-weight: 700; }
   .option.is-chosen .bubble { animation: fill-in .35s ease both; }
   @keyframes fill-in { 0% { transform: scale(.7); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
 
-  .mark-slot { position: absolute; right: 8px; top: 10px; width: 36px; height: 36px; pointer-events: none; }
-
-  /* Следы ручки учителя: рисуются штрихом */
-  .pen { display: block; width: 100%; height: 100%; overflow: visible; }
-  .pen path { fill: none; stroke: currentColor; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: pen-draw .5s cubic-bezier(.5, 0, .3, 1) both; }
-  .pen-tick { color: var(--ok); }
-  .pen-cross { color: var(--bad); }
-  .pen-cross path + path { animation-delay: .22s; }
-  .pen-tick path { stroke-width: 4; }
+  /* Обводка выбранного варианта карандашом */
   @keyframes pen-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
-  .pen-circle { position: absolute; pointer-events: none; overflow: visible; color: var(--ok-ink); z-index: 0; }
+  .pen-circle { position: absolute; pointer-events: none; overflow: visible; color: var(--pencil); z-index: 0; }
   .pen-circle path { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; animation: pen-draw .6s .05s cubic-bezier(.5, 0, .3, 1) both; }
-  .is-instant .pen path, .is-instant .pen-circle path, .is-instant .bubble { animation: none !important; }
+  .is-instant .pen-circle path, .is-instant .bubble { animation: none !important; }
 
-  /* Пометка учителя под вопросом */
-  .feedback { margin: 12px 0 0; min-height: 0; }
-  .feedback:empty { display: none; }
-  .feedback { display: flex; align-items: center; gap: 12px; font-family: var(--hand); font-size: 1.55rem; font-weight: 700; line-height: 1.3; transform: rotate(-.6deg); animation: note-in .4s .1s ease both; }
-  .feedback .pen { width: 34px; height: 34px; flex: none; }
-  .feedback.is-ok { color: var(--ok-ink); }
-  .feedback.is-bad { color: var(--bad-ink); }
-  @keyframes note-in { from { opacity: 0; transform: translateY(8px) rotate(-.6deg); } to { opacity: 1; transform: rotate(-.6deg); } }
+  /* Последствие выбора */
+  @keyframes note-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   .explanation {
     position: relative; margin: 10px 0 0; padding: 12px 14px 12px 16px; font-size: .98rem; line-height: 1.55;
     color: var(--ink); background: var(--panel); border-left: 4px solid var(--pencil);
   }
     .explanation::before { content: attr(data-label); display: block; font-family: var(--mono); font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--pencil); font-weight: 700; margin-bottom: 2px; }
-  .q-card .explanation { animation: note-in .45s .25s ease both; }
+  .q-card .explanation, .q-card .next-stage { animation: note-in .45s .15s ease both; }
+  .next-stage { margin: 10px 0 0; font-family: var(--mono); font-size: .84rem; letter-spacing: .02em; color: var(--ink-soft); }
+  .final-message { margin: 14px 0 0; padding: 14px 16px 14px 18px; border: 2px solid var(--ink); background: var(--panel); font-size: 1.05rem; line-height: 1.55; }
+  #final-message + #score-note { margin-top: 14px; }
+  .final-message::before { content: attr(data-label); display: block; font-family: var(--mono); font-size: .7rem; letter-spacing: .16em; text-transform: uppercase; color: var(--bad); font-weight: 700; margin-bottom: 4px; }
   .hint { font-family: var(--mono); font-size: .8rem; color: var(--ink-soft); margin: 12px 0 0; }
   .hint:empty { display: none; }
 
   /* ---------- Результат ---------- */
-  .grade { display: flex; align-items: center; gap: 28px 40px; flex-wrap: wrap; margin: 6px 0 12px; }
-  .grade-mark { position: relative; padding: 22px 44px 18px; max-width: 100%; }
-  @media (max-width: 560px) { .grade-mark { padding: 12px 18px 10px; } .stamp-corner { display: none; } }
-  .score { font-family: var(--hand); font-size: clamp(2.6rem, 11vw, 6.2rem); line-height: 1.1; font-weight: 700; color: var(--bad); transform: rotate(-3deg); position: relative; z-index: 1; white-space: nowrap; }
-  .grade-ring { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; color: var(--bad); }
-  .grade-ring path { fill: none; stroke: currentColor; stroke-width: 3.2; stroke-linecap: round; stroke-dasharray: 1; animation: pen-draw 1.1s .35s cubic-bezier(.5, 0, .3, 1) both; }
-  .grade-side { font-family: var(--hand); color: var(--bad); transform: rotate(-2deg); }
-  .grade-pct { font-size: 2.3rem; line-height: 1.2; margin: 0; position: relative; display: inline-block; }
-  .grade-pct::after { content: ""; position: absolute; left: -2px; right: -4px; bottom: -4px; height: 6px; border-bottom: 2.5px solid var(--bad); border-radius: 0 0 50% 20% / 0 0 100% 60%; }
-  .grade-word { font-size: 1.8rem; margin: 10px 0 0; line-height: 1.2; }
-
-  .answer-map { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(58px, 1fr)); gap: 8px; }
-  .map-cell {
-    position: relative; display: block; width: 100%; aspect-ratio: 1; padding: 0; font: inherit; color: var(--ink); cursor: pointer;
-    background: var(--paper); border: 2px solid var(--ink-soft); border-radius: 2px;
-    transition: transform .15s ease, box-shadow .15s ease; animation: cell-in .35s calc(var(--i, 0) * 28ms) ease both;
-  }
-  .map-cell.is-ok { border-color: var(--ok); background: var(--ok-soft); }
-  .map-cell.is-bad { border-color: var(--bad); background: var(--bad-soft); }
-  .map-cell:hover { transform: translateY(-3px) rotate(-1deg); box-shadow: 3px 4px 0 var(--ink); }
-  .map-num { position: absolute; left: 5px; top: 3px; font-family: var(--mono); font-size: .72rem; font-weight: 700; color: var(--ink); }
-  .map-cell .pen { position: absolute; inset: 14px 6px 4px 12px; width: auto; height: auto; }
-  .map-cell .pen path { animation-delay: calc(var(--i, 0) * 28ms + .25s); }
-  .is-instant .map-cell, .is-instant .map-cell .pen path { animation: none; }
-  @keyframes cell-in { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: none; } }
-  .map-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 14px 0 0; font-family: var(--mono); font-size: .75rem; letter-spacing: .04em; color: var(--ink-soft); }
-  .map-legend span { display: inline-flex; align-items: center; gap: 8px; }
-  .map-legend i { width: 14px; height: 14px; border: 2px solid; display: inline-block; }
-  .map-legend .l-ok i { border-color: var(--ok); background: var(--ok-soft); }
-  .map-legend .l-bad i { border-color: var(--bad); background: var(--bad-soft); }
+  @media (max-width: 560px) { .stamp-corner { display: none; } }
 
   .review { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
-  .review.only-bad .review-item.is-ok { display: none; }
   .review-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin: 38px 0 14px; }
   .review-head h3 { margin: 0; flex: 1; min-width: 12ch; }
-  .btn-toggle[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
   .review-item { position: relative; padding: 14px 16px 16px 22px; border: 1px solid var(--edge); background: var(--panel); scroll-margin-top: 16px; }
-    .review-item::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 6px; background: var(--ink-soft); }
-    .review-item.is-ok::before { background: var(--ok); }
-    .review-item.is-bad::before { background: var(--bad); }
-  .review-item.is-flash { animation: flash 1.4s ease; }
-  @keyframes flash { 0%, 100% { box-shadow: 0 0 0 0 transparent; } 25% { box-shadow: 0 0 0 6px var(--focus); } }
-  .review-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; }
-  .badge { display: inline-block; font-family: var(--mono); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 1px 8px; border: 2px solid; border-radius: 3px; }
-  .badge.ok { color: var(--ok); border-color: var(--ok); transform: rotate(-3deg); }
-  .badge.bad { color: var(--bad); border-color: var(--bad); transform: rotate(2deg); }
-  .review-q { font-weight: 700; margin-bottom: 10px; font-size: 1.05rem; }
+    .review-item::before { content: ""; position: absolute; left: -1px; top: -1px; bottom: -1px; width: 6px; background: var(--pencil); }
+  .review-stage { margin: 0; font-family: var(--mono); font-size: .76rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--pencil); }
+  .review-q { font-weight: 700; margin: 4px 0 10px; font-size: 1.05rem; }
   .answer-line { margin: 0 0 6px; font-size: .98rem; }
   .answer-line strong { font-family: var(--mono); font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); }
-  .answer-line.your-bad span { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1.5px; }
-  .answer-line.correct span { color: var(--ok); font-weight: 700; }
+  .answer-line span { font-weight: 700; }
 
   /* ---------- Поле ввода и сообщения ---------- */
   input[type="text"] {
@@ -479,12 +434,11 @@
     html, body { background: #fff !important; }
     body { font-size: 11pt; }
     main { max-width: none; padding: 0; }
-    .toolbar, footer, .notice, .actions, .pdf-offer, #btn-filter, [data-i18n="mapHint"] { display: none !important; }
+    .toolbar, footer, .notice, .actions, .pdf-offer { display: none !important; }
     .sheet { box-shadow: none !important; background: #fff !important; padding: 0 !important; border-radius: 0; overflow: visible; }
     .sheet::before, .stamp-corner { display: none !important; }
     .review .review-item { display: block !important; break-inside: avoid; page-break-inside: avoid; }
-    .answer-map, .grade { break-inside: avoid; }
-    .map-cell:hover { transform: none; box-shadow: none; }
+    .final-message { break-inside: avoid; }
     h3 { margin-top: 20px; break-after: avoid; }
   }
 
@@ -559,15 +513,19 @@
     <ol class="tally" id="tally" aria-hidden="true"></ol>
     <form id="quiz-form" novalidate>
       <div class="q-card" id="q-card">
-        <fieldset aria-labelledby="question-text">
+        <fieldset aria-labelledby="q-stage question-text">
           <div class="q-head">
             <span class="q-num" id="q-num" aria-hidden="true"></span>
-            <h2 id="question-text" tabindex="-1"></h2>
+            <div class="q-intro">
+              <p class="q-stage" id="q-stage"></p>
+              <p class="q-age" id="q-age"></p>
+              <p class="q-situation" id="q-situation"></p>
+              <h2 id="question-text" tabindex="-1"></h2>
+            </div>
           </div>
           <div class="options" id="options"></div>
         </fieldset>
-        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
-        <div id="explain-slot"></div>
+        <div id="explain-slot" role="status" aria-live="polite"></div>
       </div>
       <p class="hint" id="hint" aria-live="polite"></p>
       <div class="actions">
@@ -589,16 +547,7 @@
     </div>
     <div class="eyebrow" data-i18n="done"></div>
     <h1 id="result-title" tabindex="-1" data-i18n="yourResult"></h1>
-    <div class="grade">
-      <div class="grade-mark">
-        <svg class="grade-ring" id="grade-ring" preserveAspectRatio="none" aria-hidden="true" focusable="false"></svg>
-        <div class="score" id="score"></div>
-      </div>
-      <div class="grade-side">
-        <p class="grade-pct" id="grade-pct"></p>
-        <p class="grade-word" id="grade-word"></p>
-      </div>
-    </div>
+    <div class="final-message" id="final-message"></div>
     <p class="muted" id="score-note"></p>
     <div class="actions">
       <button type="button" class="btn" id="btn-restart" data-i18n="restart"></button>
@@ -613,10 +562,7 @@
         <button type="button" class="btn btn-secondary btn-small" id="btn-pdf-dismiss" data-i18n="pdfNo"></button>
       </div>
     </div>
-    <h3 data-i18n="mapTitle"></h3>
-    <ol class="answer-map" id="answer-map"></ol>
-    <p class="map-legend"><span class="l-ok"><i></i><b data-i18n="mapOk" style="font-weight:700"></b></span><span class="l-bad"><i></i><b data-i18n="mapBad" style="font-weight:700"></b></span><span data-i18n="mapHint"></span></p>
-    <div class="review-head"><h3 data-i18n="reviewTitle"></h3><button type="button" class="btn btn-secondary btn-small btn-toggle" id="btn-filter" aria-pressed="false"></button></div>
+    <div class="review-head"><h3 data-i18n="reviewTitle"></h3></div>
     <ol class="review" id="review"></ol>
   </section>
 
@@ -637,289 +583,196 @@
 "use strict";
 
 /* =====================================================================
-   ВОПРОСЫ ТЕСТА — редактируйте здесь.
-   correctAnswer — индекс правильного варианта, начиная с 0.
+   ЭТАПЫ СИМУЛЯЦИИ — текст дословно из .docx, этапы идут по порядку.
+   Варианты ответа перемешиваются, правильного ответа нет:
+   у каждого варианта своё последствие (consequence).
    ===================================================================== */
 const QUESTIONS = [
-  /* ---------- Из .docx: симуляция «Choosing your future» ---------- */
   {
-    question: "In the team's career simulation, how old is the player at Stage 1, when choosing a university major?",
-    options: ["16", "17", "18", "20"],
-    correctAnswer: 1,
-    explanation: "Stage 1 \"Choosing your future\" starts at age 17: you have just finished high school and must choose a university major."
-  },
-  {
-    question: "In Stage 2 of the simulation, what is the consequence of looking for internships and practical work experience, even if they are unpaid?",
+    stage: "Stage 1 — Choosing your future",
+    age: "Age 17",
+    situation: "You have just finished high school and must choose a university major. You want a stable career, but you are unsure which fields offer the best opportunities in İzmir.",
+    question: "What do you choose?",
     options: [
-      "You maintain strong academic performance, but you may lack practical experience.",
-      "You gain experience, but you may struggle to balance work and education or afford your expenses.",
-      "You develop additional skills that may help you apply for jobs in tourism, trade and other sectors.",
-      "You improve your qualifications, but you spend more time without a full-time income."
+      { text: "Study a subject you are passionate about, even if its career opportunities are uncertain.", consequence: "You enjoy your studies, but you may need additional training to find a suitable job." },
+      { text: "Choose a degree in a field that appears to offer more job opportunities.", consequence: "You focus on employability, but your degree may not guarantee a job or a satisfying salary." },
+      { text: "Skip university and pursue vocational education to gain practical skills.", consequence: "You gain practical skills, but some employers may still require a university degree." }
     ],
-    correctAnswer: 1,
-    explanation: "Option C of Stage 2 (internships and practical work) leads to: you gain experience, but you may struggle to balance work and education or afford your expenses."
+    next: "Next stage: You begin your education and consider how to prepare for the job market."
   },
   {
-    question: "In Stage 4 of the simulation, what happens if you negotiate for a higher salary or additional benefits?",
+    stage: "Stage 2 — Preparing for employment",
+    age: "Age 18",
+    situation: "You learn that many employers in Türkiye struggle to find candidates with the skills they need. Your university offers language courses, computer training and career-development activities, but you have limited time and money.",
+    question: "How do you prepare?",
     options: [
-      "You gain experience, but you may struggle to cover your living costs.",
-      "You have more time to search, but you remain without an income.",
-      "You may improve your employment conditions, but the employer could refuse your request.",
-      "You are guaranteed a higher salary."
+      { text: "Focus entirely on your academic grades.", consequence: "You maintain strong academic performance, but you may lack practical experience." },
+      { text: "Improve your English or another language and develop computer skills.", consequence: "You develop additional skills that may help you apply for jobs in tourism, trade and other sectors." },
+      { text: "Look for internships and practical work experience, even if they are unpaid.", consequence: "You gain experience, but you may struggle to balance work and education or afford your expenses." }
     ],
-    correctAnswer: 2,
-    explanation: "Stage 4 \"Accepting a low salary\", option C: you may improve your employment conditions, but the employer could refuse your request."
+    next: "Next stage: You start looking for your first job."
   },
   {
-    question: "In Stage 7 of the simulation, what is the drawback of searching for remote work that lets you stay in Izmir?",
+    stage: "Stage 3 — Your first job application",
+    age: "Age 20",
+    situation: "You have completed your education or are approaching graduation. You apply for jobs in İzmir, but employers often prefer candidates with previous experience.",
+    question: "Which opportunity do you pursue?",
     options: [
-      "Moving brings additional expenses and personal challenges.",
-      "Competition for remote work can be high.",
-      "You delay the possibility of working abroad.",
-      "You lose access to jobs outside Izmir."
+      { text: "Apply for jobs related to your education, even if they require experience.", consequence: "You remain focused on your career, but repeated rejections may delay your employment." },
+      { text: "Apply for entry-level jobs outside your chosen field.", consequence: "You gain work experience and income, but your job may not match your qualifications." },
+      { text: "Continue studying to gain more qualifications before applying.", consequence: "You improve your qualifications, but you spend more time without a full-time income." }
     ],
-    correctAnswer: 1,
-    explanation: "Stage 7, option C: you may access jobs outside Izmir without relocating, but competition for remote work can be high."
+    next: "Next stage: You receive an offer, but the salary is lower than you expected."
   },
   {
-    question: "According to the final message of the simulation, what is youth unemployment influenced by?",
+    stage: "Stage 4 — Accepting a low salary",
+    age: "Age 20–21",
+    situation: "You receive a job offer. The salary is enough for some basic expenses, but you are worried about the high cost of living in İzmir.",
+    question: "What do you do?",
     options: [
-      "Only by choosing the right degree",
-      "Only by how hard young people work",
-      "Education, practical experience, employers' needs, wages and the availability of suitable jobs",
-      "Mainly by the number of tourists visiting Izmir"
+      { text: "Accept the offer to gain experience and start earning money.", consequence: "You gain experience, but you may struggle to cover your living costs." },
+      { text: "Reject the offer and continue searching for a better salary.", consequence: "You have more time to search for a suitable job, but you remain without an income." },
+      { text: "Negotiate for a higher salary or additional benefits.", consequence: "You may improve your employment conditions, but the employer could refuse your request." }
     ],
-    correctAnswer: 2,
-    explanation: "The final message says youth unemployment is not simply a matter of choosing the right degree or working harder: it is also influenced by education, practical experience, employers' needs, wages and the availability of suitable jobs."
+    next: "Next stage: You must decide how to manage your living expenses."
   },
   {
-    question: "How was the team's final simulation created?",
+    stage: "Stage 5 — Living independently",
+    age: "Age 21",
+    situation: "You are now earning money, but your income is not enough to comfortably cover rent, food, transport and other expenses.",
+    question: "How do you manage your situation?",
     options: [
-      "By Jaehoon alone, in Google Forms",
-      "With help from a professional programmer and ChatGPT",
-      "By teachers at the school",
-      "It was copied from a government website"
+      { text: "Continue living with your family while saving money.", consequence: "You reduce your expenses, but you may have less independence." },
+      { text: "Move into shared accommodation with other young people.", consequence: "You gain independence, but you must manage your budget carefully." },
+      { text: "Look for a second job or additional working hours.", consequence: "You earn more money, but you have less time for rest, education and personal life." }
     ],
-    correctAnswer: 1,
-    explanation: "The Team explanation says the simulation was created using help from a professional programmer and ChatGPT."
-  },
-  /* ---------- Из .docx: итоги опроса ---------- */
-  {
-    question: "What share of survey respondents said they were willing to leave Izmir?",
-    options: ["50%", "75%", "87.5%", "100%"],
-    correctAnswer: 3,
-    explanation: "The audience researcher reports that 75% were concerned about a lack of jobs, 87.5% worried about low starting salaries, and 100% stated they were willing to leave Izmir."
+    next: "Next stage: You consider whether your current career is sustainable."
   },
   {
-    question: "What did the audience researcher conclude about the students' plans after the survey?",
+    stage: "Stage 6 — Developing your career",
+    age: "Age 21–22",
+    situation: "After several months, you realise that your job offers limited opportunities for career progression. You want to improve your future prospects.",
+    question: "What is your next step?",
     options: [
-      "They were based on detailed knowledge of unemployment data.",
-      "They were based more on anxiety than on facts, so a website with objective information was built.",
-      "Most students planned to stay in Izmir after school.",
-      "The survey showed that students were not worried about jobs."
+      { text: "Stay in your current job and wait for a promotion.", consequence: "You maintain a stable income, but your career may progress slowly." },
+      { text: "Take additional training to develop skills that employers need.", consequence: "You improve your skills, but training may require money and time." },
+      { text: "Apply for jobs in another sector that offers better career prospects.", consequence: "You may find better opportunities, but changing sectors could mean starting again." }
     ],
-    correctAnswer: 1,
-    explanation: "50% knew almost nothing about actual unemployment data. Realizing that the students' plans were based more on anxiety than on facts, the team built a website to provide objective information."
+    next: "Next stage: You discover that your career prospects may be better outside İzmir."
   },
   {
-    question: "In which type of organization did most respondents' parents or siblings work (62.5%)?",
+    stage: "Stage 7 — Staying or leaving İzmir",
+    age: "Age 22",
+    situation: "You receive information about a job in another Turkish city. It offers better career opportunities, but moving would mean leaving your family and friends.",
+    question: "What do you choose?",
     options: [
-      "A Turkish company",
-      "A multinational corporation (as an expatriate/assigned staff)",
-      "Self-employed / Business owner",
-      "NATO"
+      { text: "Stay in İzmir and continue searching for local opportunities.", consequence: "You remain close to your community, but you may face limited opportunities in your chosen field." },
+      { text: "Move to another city in Türkiye for better career prospects.", consequence: "You gain access to a different job market, but moving brings additional expenses and personal challenges." },
+      { text: "Search for remote work that allows you to remain in İzmir.", consequence: "You may access jobs outside İzmir without relocating, but competition for remote work can be high." }
     ],
-    correctAnswer: 1,
-    explanation: "Survey question 3: 62.5% chose a multinational corporation (as an expatriate/assigned staff); self-employed, NATO and retired got 12.5% each."
+    next: "Next stage: You consider whether to pursue opportunities abroad."
   },
   {
-    question: "Which two answers split the survey equally (50% each) as the biggest challenge regarding employment in Izmir?",
+    stage: "Stage 8 — Working abroad",
+    age: "Age 22",
+    situation: "You find out that some professionals leave Türkiye in search of higher wages and greater stability. You are offered an opportunity to work abroad, but you are unsure whether leaving is the right decision.",
+    question: "What do you do?",
     options: [
-      "Low wages compared to the high cost of living, and lack of job opportunities in specific sectors",
-      "High competition / need for personal connections, and language barrier for foreigners",
-      "Low wages, and language barrier for foreigners",
-      "Lack of job opportunities in specific sectors, and high competition"
+      { text: "Accept the opportunity abroad.", consequence: "You may gain better career prospects, but you face the challenges of adapting to another country." },
+      { text: "Stay in Türkiye and continue searching for better employment conditions.", consequence: "You remain close to your community, but you may continue facing difficulties finding suitable work." },
+      { text: "Gain more experience in Türkiye before reconsidering international opportunities.", consequence: "You develop your professional experience, but you delay the possibility of working abroad." }
     ],
-    correctAnswer: 0,
-    explanation: "Survey question 5: 50% chose \"Low wages compared to the high cost of living\" and 50% chose \"Lack of job opportunities in specific sectors\"."
-  },
-  /* ---------- Из .docx: взгляды разных сторон ---------- */
-  {
-    question: "What share of Turkish firms report an inability to find candidates with the necessary skills?",
-    options: ["15%", "25%", "54%", "75%"],
-    correctAnswer: 2,
-    explanation: "Many companies recognize that jobs and training for young people secure future talent, yet 54% of Turkish firms report an inability to find candidates with the necessary skills."
+    next: "Next stage: You reflect on how your individual choices have affected your future."
   },
   {
-    question: "Which professionals are named as increasingly emigrating to the United States in search of better pay and greater stability?",
+    stage: "Stage 9 — Looking back at your choices",
+    age: "Age 22",
+    situation: "You realise that your career has been affected by more than your personal decisions. Education, access to internships, employers’ expectations and the availability of suitable jobs have all played a role.",
+    question: "What do you think would have helped you most?",
     options: [
-      "Teachers and nurses",
-      "Doctors and engineers",
-      "Tourism and hotel workers",
-      "Factory workers"
+      { text: "Better cooperation between universities and employers.", consequence: "You identify the importance of connecting education with employment opportunities." },
+      { text: "More affordable training and opportunities to gain work experience.", consequence: "You recognise how practical experience and accessible training can improve employability." },
+      { text: "More stable jobs with salaries that keep up with living costs.", consequence: "You recognise that finding a job is not enough if the salary cannot support a reasonable standard of living." }
     ],
-    correctAnswer: 1,
-    explanation: "Graduates' wages fail to keep pace with high inflation; consequently, an increasing number of professionals, particularly doctors and engineers, are emigrating to the United States."
+    next: "Next stage: You consider what should change for the next generation."
   },
   {
-    question: "Why do employers tend to prioritize hiring people who are \"job-ready\" from day one?",
+    stage: "Stage 10 — Creating a better future",
+    age: "Final stage",
+    situation: "You are now aware of the challenges that young people face when trying to find suitable work in İzmir. You have the opportunity to recommend one action that could improve their employment prospects.",
+    question: "Which action would you support?",
     options: [
-      "A government rule requires it",
-      "They are wary of the costs of training fresh graduates who lack practical experience",
-      "Job-ready candidates ask for higher salaries",
-      "There are too few university graduates"
+      { text: "Encourage schools and universities to provide more vocational education, internships and practical training.", consequence: "You focus on reducing the gap between education and employers’ expectations." },
+      { text: "Encourage businesses and the government to create more stable, suitable jobs for young people.", consequence: "You focus on increasing access to suitable employment and improving job stability." },
+      { text: "Support programmes that help young people develop languages, computer skills and other future-oriented skills.", consequence: "You focus on helping young people become better prepared for the opportunities that already exist." }
     ],
-    correctAnswer: 1,
-    explanation: "Employers, wary of the costs associated with training fresh graduates who lack practical experience, tend to prioritize hiring individuals who are \"job-ready\" from day one."
-  },
-  {
-    question: "How did the minimum wage subsidy change from 2025 to 2026?",
-    options: [
-      "It rose from 1,000 to 1,270 Turkish Lira",
-      "It rose from 1,270 to 28,075 Turkish Lira",
-      "It fell from 1,270 to 1,000 Turkish Lira",
-      "It was cancelled"
-    ],
-    correctAnswer: 0,
-    explanation: "The subsidy will be raised from 1,000 Turkish Lira in 2025 to 1,270 Turkish Lira in 2026; in total 48.4 billion Turkish Lira of support goes to about 1.5 million business establishments."
-  },
-  {
-    question: "By how much has the net minimum wage for 2026 (28,075 Turkish Lira) increased compared to 2002?",
-    options: ["54%", "100%", "207%", "270%"],
-    correctAnswer: 2,
-    explanation: "The net minimum wage for 2026 has been set at 28,075 Turkish Lira, which represents a 207% increase compared to 2002."
-  },
-  {
-    question: "How did the youth unemployment rate change between 2019 and 2025, according to the cited FRED data?",
-    options: [
-      "It rose from 15% to 25%",
-      "It fell from 25% to 15%",
-      "It stayed at about 15%",
-      "It fell from 54% to 25%"
-    ],
-    correctAnswer: 1,
-    explanation: "The youth unemployment rate stood at 25% in 2019 and has since declined to 15% as of 2025."
-  },
-  {
-    question: "Why do many tourists believe more jobs are needed for young people in Izmir?",
-    options: [
-      "Fewer unemployed young people would invigorate the local economy and improve services for tourists",
-      "More jobs would lower hotel prices",
-      "Tourists want to work in Izmir themselves",
-      "It would reduce traffic congestion"
-    ],
-    correctAnswer: 0,
-    explanation: "Tourists reason that a decline in youth unemployment would invigorate the local economy and improve the quality of services available to tourists, though some think other matters may be more important."
-  },
-  /* ---------- Из .docx: причины и последствия ---------- */
-  {
-    question: "According to the Statista forecast, how will the unemployment rate change over the next five years?",
-    options: [
-      "It will fall by 0.9 percentage points",
-      "It will increase by 0.9 percentage points",
-      "It will increase by 2.47 percentage points",
-      "It will stay the same"
-    ],
-    correctAnswer: 1,
-    explanation: "According to the forecast by the Statista research department, the unemployment rate will increase by 0.9 percentage points over the next five years."
-  },
-  {
-    question: "Which factor does the IZKA report link to the fall in employment in 2020?",
-    options: ["Automation", "The minimum wage increase", "COVID-19", "Tourism"],
-    correctAnswer: 2,
-    explanation: "According to the IZKA report, COVID-19 affected unemployment: in 2020 employment decreased by almost two thousand people."
-  },
-  {
-    question: "What does the OECD report say about productivity in Turkey?",
-    options: [
-      "Productivity and potential growth per worker have been significantly lowering, especially in service sectors",
-      "Productivity has grown fastest in service sectors",
-      "Productivity fell only in manufacturing",
-      "Productivity has not changed since 1990"
-    ],
-    correctAnswer: 0,
-    explanation: "The OECD report states that although economic growth has been relatively stable since 1990, productivity and potential growth per worker have been significantly lowering, especially in service sectors."
+    final: true
   }
 ];
+
+/* Итоговое сообщение симуляции (из .docx, «Final message») */
+const FINAL_MESSAGE = "Your experience shows that youth unemployment is not simply a matter of choosing the right degree or working harder. It is also influenced by education, practical experience, employers’ needs, wages and the availability of suitable jobs.";
 
 /* =====================================================================
    ТЕКСТЫ ИНТЕРФЕЙСА.
    ===================================================================== */
 const UI = {
   en: {
-    eyebrow: "Quiz based on the project materials",
+    eyebrow: "Simulation based on the project materials",
     title: "Lack of job opportunities for young people within Izmir",
-    intro: "Questions are based on the team's research: the career simulation, the school survey results, the views of residents, businesses and the government, and the causes and forecasts of unemployment.",
-    metaCount: (n) => `Questions: ${n}`,
-    metaName: "Write your name in the Name field at the top of the form, then press “Start quiz”.",
-    metaOne: "Each question has one correct answer. Questions and answer options are shuffled every time you start.",
+    intro: "Walk through the team's career simulation: ten stages from age 17 to 22. At each stage choose one option and see its consequence.",
+    metaCount: (n) => `Stages: ${n}, in order.`,
+    metaName: "Write your name in the Name field at the top of the form, then press “Start”.",
+    metaOne: "There are no right or wrong answers. The options are shuffled every time you start.",
     namePlaceholder: "write your name here",
     nameRequired: "Please write your name at the top of the form before you start.",
-    pdfTitle: "Save your results?",
-    pdfText: "Keep a copy of this answer sheet. In the print window, choose “Save as PDF” as the printer.",
+    pdfTitle: "Save your path?",
+    pdfText: "Keep a copy of your choices and their consequences. In the print window, choose “Save as PDF” as the printer.",
     pdfSave: "Save as PDF",
     pdfNo: "No, thanks",
-    pdfFile: (name, date) => `Izmir youth jobs quiz - ${name} - ${date}`,
-    metaEnd: "You see at once whether an answer was right; it is then locked. At the end you get a sheet of right and wrong answers.",
-    deskLabel: "Quiz · Izmir youth jobs",
-    formKicker: "Reading test · Izmir youth employment",
+    pdfFile: (name, date) => `Izmir youth jobs simulation - ${name} - ${date}`,
+    metaEnd: "The consequence of your choice appears at once, and the choice is locked. At the end you see your whole path and the final message.",
+    deskLabel: "Simulation · Izmir youth jobs",
+    formKicker: "Career simulation · Izmir youth employment",
     formStamp: "Form A",
-    stampText: "Exam paper",
+    stampText: "Simulation",
     formName: "Name",
     formDate: "Date",
-    formScore: "Score",
+    formScore: "Stage",
     instrTitle: "Instructions",
-    markHow: "Mark the bubble of your answer. It is graded at once, and you cannot change it.",
-    fbCorrect: "Correct!",
-    fbWrong: (letter, text) => `Wrong — the correct answer is ${letter}: ${text}`,
-    noteLabel: "Note",
-    gradePerfect: "Excellent!",
-    gradeGood: "Good work",
-    gradeLow: "Try again",
-    filterBad: "Show mistakes only",
-    filterAll: "Show all answers",
-    mapTitle: "Answer sheet",
-    mapOk: "Right",
-    mapBad: "Wrong",
-    mapHint: "Press a number to jump to its review.",
-    mapCell: (n, ok) => `Question ${n}: ${ok ? "correct" : "wrong"}. Go to review`,
-    start: "Start quiz",
-    progress: (i, n) => `Question ${i} of ${n}`,
-    progressLabel: "Quiz progress",
-    progressValue: (i, n) => `${i} of ${n} answered`,
-    next: "Next",
-    finish: "Finish quiz",
-    hintChoose: "Choose one answer.",
-    hintFirst: "Please choose an answer first.",
-    skip: "Skip \u2014 answer later",
-    hintSkipped: "You skipped this question earlier \u2014 answer it now.",
+    markHow: "Mark the bubble of your choice. You cannot change it afterwards.",
+    consequences: "Consequences",
+    finalConsequences: "Final consequences",
+    finalMessage: "Final message",
+    start: "Start",
+    progress: (i, n) => `Stage ${i} of ${n}`,
+    progressLabel: "Simulation progress",
+    progressValue: (i, n) => `${i} of ${n} stages completed`,
+    next: "Next stage",
+    finish: "Finish",
+    hintChoose: "Choose one option.",
+    hintFirst: "Please choose an option first.",
+    skip: "Skip \u2014 decide later",
+    hintSkipped: "You skipped this stage earlier \u2014 choose now.",
     skippedCount: (n) => `${n} skipped`,
-    done: "Quiz complete",
-    yourResult: "Your result",
-    scoreOf: (c, n) => `${c} of ${n}`,
-    scoreNote: (c, n) => `Correct answers: ${c} out of ${n} question${n === 1 ? "" : "s"}. `,
-    perfect: "Excellent — all answers are correct!",
-    good: "Good result. See the review of your mistakes below.",
-    low: "We recommend re-reading the material and trying again.",
+    done: "Simulation complete",
+    yourResult: "Your path",
+    pathNote: (n) => `You made ${n} choice${n === 1 ? "" : "s"}. Below are your choices and their consequences, stage by stage.`,
     restart: "Try again",
-    reviewTitle: "Answer review",
-    correct: "Correct",
-    wrong: "Mistake",
-    yourAnswer: "Your answer: ",
-    rightAnswer: "Correct answer: ",
+    reviewTitle: "Your choices",
+    yourChoice: "Your choice: ",
     footer: "Source: “Lack of job opportunities for young people within Izmir” (team research project)",
     themeToDark: "Dark theme",
     themeToLight: "Light theme",
-    errorTitle: "Error in quiz data",
+    errorTitle: "Error in simulation data",
     storageOff: "Browser storage is unavailable here (for example, in a built-in preview, a sandboxed frame or with site data blocked). The theme and your name will not be remembered after reloading. Open index.html in a regular browser or on GitHub Pages.",
     resetAll: "Reset saved data (theme, name)",
     confirmReset: "Delete all saved data: theme and your name? This cannot be undone.",
     dataErr: {
       empty: "The QUESTIONS array is empty.",
-      text: (n) => `Question #${n}: missing question text.`,
-      opts: (n) => `Question #${n}: at least two answer options are required.`,
-      emptyOpt: (n) => `Question #${n}: an answer option is empty.`,
-      correct: (n, max) => `Question #${n}: correctAnswer must be an integer from 0 to ${max}.`
+      text: (n) => `Stage #${n}: stage title, situation or question text is missing.`,
+      opts: (n) => `Stage #${n}: at least two options are required.`,
+      emptyOpt: (n) => `Stage #${n}: an option or its consequence is empty.`
     }
   }
 };
@@ -934,7 +787,6 @@ const STORE = { theme: "izmirQuiz.theme", name: "izmirQuiz.name" };
 const LEGACY_KEYS = ["izmirQuiz.lang", "izmirQuiz.custom"];
 const NAME_MAX = 60;
 const MIN_OPTIONS = 2;
-const GOOD_RATIO = 0.7;
 
 const $ = (id) => document.getElementById(id);
 const screens = {
@@ -945,7 +797,6 @@ const screens = {
 let studentName = "";
 let currentScreen = "start";
 let quiz = { list: [], index: 0, answers: [], skipped: new Set() };
-let onlyMistakes = false;
 
 /* ---------- Хранилище (с защитой от недоступного localStorage) ---------- */
 function storeGet(key) {
@@ -1007,15 +858,12 @@ function hasText(value) {
   return tr(value).trim().length > 0;
 }
 
-/** Возвращает текст ошибки для вопроса или null. n — номер для сообщения. */
+/** Возвращает текст ошибки для этапа или null. n — номер для сообщения. */
 function questionError(q, n) {
   const err = ui().dataErr;
-  if (!q || !hasText(q.question)) return err.text(n);
+  if (!q || ![q.stage, q.situation, q.question].every(hasText)) return err.text(n);
   if (!Array.isArray(q.options) || q.options.length < MIN_OPTIONS) return err.opts(n);
-  if (q.options.some((o) => !hasText(o))) return err.emptyOpt(n);
-  if (!Number.isInteger(q.correctAnswer) || q.correctAnswer < 0 || q.correctAnswer >= q.options.length) {
-    return err.correct(n, q.options.length - 1);
-  }
+  if (q.options.some((o) => !o || !hasText(o.text) || !hasText(o.consequence))) return err.emptyOpt(n);
   return null;
 }
 
@@ -1058,10 +906,9 @@ function shuffled(items) {
   return copy;
 }
 
-/** Копия вопроса с вариантами в случайном порядке; correctAnswer указывает на тот же вариант. */
+/** Копия этапа с вариантами в случайном порядке (последствие едет вместе с вариантом). */
 function withShuffledOptions(q) {
-  const order = shuffled(q.options.map((_, i) => i));
-  return { ...q, options: order.map((i) => q.options[i]), correctAnswer: order.indexOf(q.correctAnswer) };
+  return { ...q, options: shuffled(q.options) };
 }
 
 /** Имя из поля в шапке: без лишних пробелов, не длиннее NAME_MAX. */
@@ -1089,10 +936,9 @@ function confirmName() {
 
 function startQuiz() {
   if (!confirmName()) return;
-  // Новая сессия — новый порядок вопросов и вариантов ответа
-  const list = shuffled(QUESTIONS).map(withShuffledOptions);
+  // Этапы — строго по порядку; перемешиваются только варианты
+  const list = QUESTIONS.map(withShuffledOptions);
   quiz = { list, index: 0, answers: new Array(list.length).fill(null), skipped: new Set() };
-  onlyMistakes = false;
   showScreen("quiz");
   renderQuestion(true);
 }
@@ -1104,31 +950,6 @@ function svgEl(tag, attrs) {
   const node = document.createElementNS(SVG_NS, tag);
   Object.entries(attrs).forEach(([key, value]) => node.setAttribute(key, value));
   return node;
-}
-
-const PEN_PATHS = {
-  tick: ["M3 17 C7 19 9 22 11.5 27 C15 17 21 9 30 3"],
-  cross: ["M5 5 C11 10 20 20 28 28", "M27 4 C21 11 12 20 5 28"]
-};
-
-/** Галочка («tick») или крестик («cross») — штрихами, как красной/зелёной ручкой. */
-function penMark(kind) {
-  const svg = svgEl("svg", { viewBox: "0 0 32 32", class: `pen pen-${kind}`, "aria-hidden": "true", focusable: "false" });
-  PEN_PATHS[kind].forEach((d) => svg.append(svgEl("path", { d, pathLength: "1" })));
-  return svg;
-}
-
-/** Путь неровного овала с «нахлёстом» — как обводит учитель. */
-function ovalPath(w, h) {
-  const f = (x, y) => `${(x * w).toFixed(1)} ${(y * h).toFixed(1)}`;
-  return `M ${f(.1, .16)} C ${f(.3, -.04)} ${f(.8, 0)} ${f(.98, .3)} C ${f(1.03, .68)} ${f(.8, 1.02)} ${f(.5, 1)} `
-    + `C ${f(.2, .98)} ${f(0, .86)} ${f(0, .5)} C ${f(0, .2)} ${f(.2, .04)} ${f(.58, .03)}`;
-}
-
-/** Рисует овал в svg размером w×h пикселей. */
-function drawRing(svg, w, h) {
-  svg.setAttribute("viewBox", `0 0 ${Math.max(w, 1)} ${Math.max(h, 1)}`);
-  svg.replaceChildren(svgEl("path", { d: ovalPath(w, h), pathLength: "1" }));
 }
 
 /** Рамка-«обводка» вокруг строк текста: скруглённый прямоугольник с нахлёстом. */
@@ -1173,11 +994,8 @@ function redrawCircles() {
 
 const optionLetter = (i) => String.fromCharCode(65 + i);
 
-/* ---------- Шапка бланка: имя, дата и баллы ---------- */
+/* ---------- Шапка бланка: имя, дата и пройденные этапы ---------- */
 const todayText = () => new Date().toLocaleDateString("en-GB");
-function correctCount() {
-  return quiz.list.reduce((sum, q, i) => sum + (quiz.answers[i] === q.correctAnswer ? 1 : 0), 0);
-}
 
 function renderFormHead() {
   const date = todayText();
@@ -1186,19 +1004,19 @@ function renderFormHead() {
   const total = quiz.list.length;
   const answered = quiz.answers.some((a) => a !== null);
   const live = currentScreen === "quiz" || currentScreen === "result";
-  const text = total && live && (answered || currentScreen === "result") ? `${correctCount()} / ${total}` : "";
+  const text = total && live && (answered || currentScreen === "result") ? `${answeredCount()} / ${total}` : "";
   document.querySelectorAll(".js-fscore").forEach((n) => { n.textContent = text; });
 }
 
-/** Клеточки-«трекер»: пройденные верные/неверные и текущий вопрос. */
+/** Клеточки-«трекер»: пройденные, пропущенные и текущий этап. */
 function renderTally() {
   const tally = $("tally");
   tally.replaceChildren();
-  quiz.list.forEach((q, i) => {
+  quiz.list.forEach((_, i) => {
     const answer = quiz.answers[i];
     const state = answer === null
       ? (i === quiz.index ? "is-current" : quiz.skipped.has(i) ? "is-skipped" : "")
-      : answer === q.correctAnswer ? "is-ok" : "is-bad";
+      : "is-done";
     tally.append(el("li", state));
   });
 }
@@ -1251,7 +1069,10 @@ function renderQuestion(moveFocus) {
   renderProgress();
 
   $("q-num").textContent = String(quiz.index + 1).padStart(2, "0");
-  $("question-text").textContent = tr(q.question);
+  $("q-stage").textContent = q.stage;
+  $("q-age").textContent = q.age || "";
+  $("q-situation").textContent = q.situation;
+  $("question-text").textContent = q.question;
 
   const box = $("options");
   box.className = "options";
@@ -1264,15 +1085,13 @@ function renderQuestion(moveFocus) {
     input.value = String(i);
     input.addEventListener("change", onSelect);
     const body = el("span", "option-body");
-    body.append(el("span", "bubble", optionLetter(i)), el("span", "option-text", tr(option)), el("span", "mark-slot"));
+    body.append(el("span", "bubble", optionLetter(i)), el("span", "option-text", option.text));
     label.append(input, body);
     box.append(label);
   });
 
-  $("feedback").replaceChildren();
-  $("feedback").className = "feedback";
   $("explain-slot").replaceChildren();
-  if (chosen !== null) gradeQuestion(q, chosen, !moveFocus);
+  if (chosen !== null) showConsequence(q, chosen, !moveFocus);
 
   renderQuizActions();
   renderTally();
@@ -1287,10 +1106,10 @@ function renderQuestion(moveFocus) {
 }
 
 /**
- * Проверяет ответ: блокирует варианты, ставит «пометки учителя»,
- * показывает пояснение. instant=true — без анимации (восстановление после смены языка).
+ * Фиксирует выбор: блокирует варианты, обводит выбранный и показывает
+ * его последствие (и «Next stage» / Final message). instant=true — без анимации.
  */
-function gradeQuestion(q, chosen, instant) {
+function showConsequence(q, chosen, instant) {
   const box = $("options");
   box.classList.add("is-locked");
   box.classList.toggle("is-instant", instant);
@@ -1298,35 +1117,29 @@ function gradeQuestion(q, chosen, instant) {
 
   Array.from(box.children).forEach((label, i) => {
     const input = label.querySelector("input");
-    const isRight = i === q.correctAnswer;
     const isChosen = i === chosen;
     input.checked = isChosen;
     input.disabled = true;
     label.classList.toggle("is-chosen", isChosen);
-    label.classList.toggle("is-correct", isRight);
-    label.classList.toggle("is-wrong", isChosen && !isRight);
-    const slot = label.querySelector(".mark-slot");
-    if (isRight) {
-      slot.append(penMark("tick"));
-      penCircle(label.querySelector(".option-body"));
-    } else if (isChosen) {
-      slot.append(penMark("cross"));
-    }
+    if (isChosen) penCircle(label.querySelector(".option-body"));
   });
 
-  const ok = chosen === q.correctAnswer;
-  const note = $("feedback");
-  note.className = `feedback ${ok ? "is-ok" : "is-bad"}`;
-  const message = ok ? ui().fbCorrect : ui().fbWrong(optionLetter(q.correctAnswer), tr(q.options[q.correctAnswer]));
-  note.replaceChildren(penMark(ok ? "tick" : "cross"), el("span", "", message));
-
   const slot = $("explain-slot");
-  slot.replaceChildren();
-  if (hasText(q.explanation)) {
-    const expl = el("p", "explanation", tr(q.explanation));
-    expl.dataset.label = ui().noteLabel;
-    slot.append(expl);
-  }
+  slot.replaceChildren(consequenceNote(q, chosen));
+  if (q.final) slot.append(finalMessageNote());
+  else if (hasText(q.next)) slot.append(el("p", "next-stage", q.next));
+}
+
+function consequenceNote(q, chosen) {
+  const note = el("p", "explanation", q.options[chosen].consequence);
+  note.dataset.label = q.final ? ui().finalConsequences : ui().consequences;
+  return note;
+}
+
+function finalMessageNote() {
+  const box = el("p", "final-message", FINAL_MESSAGE);
+  box.dataset.label = ui().finalMessage;
+  return box;
 }
 
 /** Стрелки только перемещают фокус; выбор — Пробел, Enter или клик. */
@@ -1351,7 +1164,7 @@ function onSelect(event) {
   if (quiz.answers[quiz.index] !== null) return; // ответ уже зафиксирован
   const chosen = Number(event.target.value);
   quiz.answers[quiz.index] = chosen;
-  gradeQuestion(quiz.list[quiz.index], chosen, false);
+  showConsequence(quiz.list[quiz.index], chosen, false);
   renderQuizActions();
   renderProgress();
   renderTally();
@@ -1386,31 +1199,17 @@ function onSkip() {
   renderQuestion(true);
 }
 
-/* ---------- Результат ---------- */
+/* ---------- Результат: путь выборов ---------- */
 function renderResult(moveFocus) {
-  const total = quiz.list.length;
-  const correct = correctCount();
-  const ratio = correct / total;
-
-  $("score").textContent = ui().scoreOf(correct, total);
-  const mark = $("score").parentElement;
-  drawRing($("grade-ring"), mark.clientWidth, mark.clientHeight);
-  $("grade-pct").textContent = `${Math.round(ratio * 100)}%`;
-  $("grade-word").textContent = ratio === 1 ? ui().gradePerfect : ratio >= GOOD_RATIO ? ui().gradeGood : ui().gradeLow;
-  const verdict = ratio === 1 ? ui().perfect : ratio >= GOOD_RATIO ? ui().good : ui().low;
-  $("score-note").textContent = ui().scoreNote(correct, total) + verdict;
-
-  // Лист ответов: пронумерованные клетки с галочкой/крестиком
-  const map = $("answer-map");
-  map.replaceChildren();
-  quiz.list.forEach((q, i) => map.append(mapCell(q, i)));
-  map.classList.toggle("is-instant", !moveFocus);
+  const box = $("final-message");
+  box.textContent = FINAL_MESSAGE;
+  box.dataset.label = ui().finalMessage;
+  $("score-note").textContent = ui().pathNote(answeredCount());
 
   const list = $("review");
   list.replaceChildren();
   quiz.list.forEach((q, i) => list.append(reviewItem(q, i)));
 
-  applyReviewFilter();
   renderFormHead();
   if (moveFocus) {
     $("pdf-offer").hidden = false;
@@ -1424,8 +1223,6 @@ let titleBeforePrint = null;
 /** Готовит итоги к печати: все ответы видны, имя файла = заголовок документа. */
 function prepareResultPrint() {
   if (currentScreen !== "result") return;
-  // В PDF попадают все ответы, а не только ошибки
-  if (onlyMistakes) { onlyMistakes = false; applyReviewFilter(); }
   if (titleBeforePrint === null) titleBeforePrint = document.title;
   // Заголовок документа браузер предлагает как имя PDF-файла
   document.title = ui().pdfFile(studentName || "student", todayText()).replace(/[\\/:*?"<>|]+/g, "-");
@@ -1442,65 +1239,15 @@ function savePdf() {
   window.print();
 }
 
-function applyReviewFilter() {
-  const hasMistakes = correctCount() < quiz.list.length;
-  const filter = $("btn-filter");
-  filter.hidden = !hasMistakes;
-  filter.setAttribute("aria-pressed", String(onlyMistakes));
-  filter.textContent = onlyMistakes ? ui().filterAll : ui().filterBad;
-  $("review").classList.toggle("only-bad", onlyMistakes && hasMistakes);
-}
-
-function mapCell(q, i) {
-  const ok = quiz.answers[i] === q.correctAnswer;
-  const item = el("li");
-  const cell = el("button", `map-cell ${ok ? "is-ok" : "is-bad"}`);
-  cell.type = "button";
-  cell.style.setProperty("--i", String(i));
-  cell.setAttribute("aria-label", ui().mapCell(i + 1, ok));
-  cell.append(el("span", "map-num", String(i + 1)), penMark(ok ? "tick" : "cross"));
-  cell.addEventListener("click", () => jumpToReview(i));
-  item.append(cell);
-  return item;
-}
-
-function jumpToReview(i) {
-  const target = $(`review-${i + 1}`);
-  if (!target) return;
-  if (onlyMistakes && target.classList.contains("is-ok")) { onlyMistakes = false; applyReviewFilter(); }
-  const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-  target.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "center" });
-  target.focus({ preventScroll: true });
-  target.classList.remove("is-flash");
-  void target.offsetWidth;
-  target.classList.add("is-flash");
-}
-
 function reviewItem(q, i) {
   const chosen = quiz.answers[i];
-  const ok = chosen === q.correctAnswer;
-  const item = el("li", `review-item ${ok ? "is-ok" : "is-bad"}`);
+  const item = el("li", "review-item");
   item.id = `review-${i + 1}`;
-  item.tabIndex = -1;
-
-  const top = el("div", "review-top");
-  top.append(el("span", `badge ${ok ? "ok" : "bad"}`, ok ? ui().correct : ui().wrong));
-  item.append(top, el("div", "review-q", `${i + 1}. ${tr(q.question)}`));
-
-  const yours = el("p", `answer-line ${ok ? "correct" : "your-bad"}`);
-  yours.append(el("strong", "", ui().yourAnswer), el("span", "", tr(q.options[chosen])));
-  item.append(yours);
-
-  if (!ok) {
-    const right = el("p", "answer-line correct");
-    right.append(el("strong", "", ui().rightAnswer), el("span", "", tr(q.options[q.correctAnswer])));
-    item.append(right);
-  }
-  if (hasText(q.explanation)) {
-    const expl = el("p", "explanation", tr(q.explanation));
-    expl.dataset.label = ui().noteLabel;
-    item.append(expl);
-  }
+  item.append(el("p", "review-stage", [q.stage, q.age].filter(Boolean).join(" · ")),
+    el("div", "review-q", q.question));
+  const yours = el("p", "answer-line");
+  yours.append(el("strong", "", ui().yourChoice), el("span", "", q.options[chosen].text));
+  item.append(yours, consequenceNote(q, chosen));
   return item;
 }
 
@@ -1553,7 +1300,6 @@ function resetAll() {
   $("btn-skip").addEventListener("click", onSkip);
   $("options").addEventListener("keydown", onOptionsKeydown);
   if (window.ResizeObserver) new ResizeObserver(redrawCircles).observe($("options"));
-  $("btn-filter").addEventListener("click", () => { onlyMistakes = !onlyMistakes; applyReviewFilter(); });
 })();
 </script>
 </body>
