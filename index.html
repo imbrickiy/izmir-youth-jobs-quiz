@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <!--
   QUIZ: «Lack of job opportunities for young people within Izmir»
-  Source: «Lack of job opportunities for young people within Izmir.pdf»
+  Source: «Lack of job opportunities for young people within Izmir.docx»
 
   Тест только на английском (язык оригинала).
   Перед началом участник пишет имя в поле Name вверху бланка — оно
@@ -14,12 +14,7 @@
   ТЕМА. Кнопка в верхней панели переключает светлую и тёмную тему.
 
   КАК ДОБАВИТЬ ВОПРОС
-  Способ 1 — прямо на странице: кнопка «My questions».
-    Вопросы сохраняются в этом браузере (localStorage). Там же можно
-    выгрузить их в JSON и вставить в массив QUESTIONS ниже, чтобы они
-    стали частью файла для всех.
-
-  Способ 2 — в этом файле: найдите «const QUESTIONS» и добавьте объект:
+  Найдите «const QUESTIONS» ниже и добавьте объект:
 
     {
       question: "Question text",
@@ -276,7 +271,7 @@
   #btn-next:not(:disabled):hover::after { transform: translateX(3px); }
   #btn-next:not(:disabled) { animation: next-ready .5s ease both; }
   @keyframes next-ready { 0% { transform: translateY(6px); opacity: .4; } 100% { transform: none; opacity: 1; } }
-  .btn:focus-visible, input:focus-visible, textarea:focus-visible, .link-btn:focus-visible, .map-cell:focus-visible, .review-item:focus-visible {
+  .btn:focus-visible, input:focus-visible, .link-btn:focus-visible, .map-cell:focus-visible, .review-item:focus-visible {
     outline: 3px solid var(--focus); outline-offset: 3px;
   }
   .actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin-top: 26px; }
@@ -314,6 +309,7 @@
   .tally li { width: 14px; height: 14px; border: 1.5px solid var(--ink-soft); border-radius: 2px; transition: background-color .3s ease, border-color .3s ease, transform .3s ease; }
   .tally li.is-ok { background: var(--ok); border-color: var(--ok); }
   .tally li.is-bad { background: var(--bad); border-color: var(--bad); }
+  .tally li.is-skipped { border-style: dashed; background: repeating-linear-gradient(135deg, var(--pencil) 0 2px, transparent 2px 5px); }
   .tally li.is-current { border-color: var(--ink); border-width: 2.5px; transform: translateY(-2px); }
 
   /* ---------- Вопрос ---------- */
@@ -441,39 +437,21 @@
   .badge { display: inline-block; font-family: var(--mono); font-size: .75rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; padding: 1px 8px; border: 2px solid; border-radius: 3px; }
   .badge.ok { color: var(--ok); border-color: var(--ok); transform: rotate(-3deg); }
   .badge.bad { color: var(--bad); border-color: var(--bad); transform: rotate(2deg); }
-  .badge.own { color: var(--pencil); border-color: var(--pencil); border-style: dashed; }
   .review-q { font-weight: 700; margin-bottom: 10px; font-size: 1.05rem; }
   .answer-line { margin: 0 0 6px; font-size: .98rem; }
   .answer-line strong { font-family: var(--mono); font-size: .76rem; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; color: var(--ink-soft); }
   .answer-line.your-bad span { color: var(--bad); text-decoration: line-through; text-decoration-thickness: 1.5px; }
   .answer-line.correct span { color: var(--ok); font-weight: 700; }
 
-  /* ---------- Редактор: бланк для составителя ---------- */
-  .field { display: block; margin-bottom: 20px; }
-  .field-label { display: block; font-family: var(--mono); font-size: .76rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; margin-bottom: 6px; padding: 0; }
-  .field-note { display: block; font-size: .88rem; color: var(--ink-soft); margin-top: 4px; font-style: italic; }
-  input[type="text"], textarea {
+  /* ---------- Поле ввода и сообщения ---------- */
+  input[type="text"] {
     width: 100%; font: inherit; font-size: 1.02rem; color: var(--ink); background: rgba(255, 255, 255, .5);
     border: 0; border-bottom: 2px solid var(--ink); border-radius: 0; padding: 9px 10px;
   }
-  :root[data-theme="dark"] input[type="text"], :root[data-theme="dark"] textarea { background: rgba(255, 255, 255, .25); }
-  textarea { min-height: 84px; resize: vertical; line-height: 1.5; }
-  textarea.code { font-family: var(--mono); font-size: .82rem; min-height: 150px; border: 1.5px solid var(--ink); }
-  .opt-rows { display: grid; gap: 8px; margin-bottom: 12px; }
-  .opt-row { display: flex; gap: 8px; align-items: center; }
-  .opt-row input[type="radio"] { appearance: none; -webkit-appearance: none; width: 26px; height: 26px; flex: 0 0 26px; border: 2px solid var(--ink); border-radius: 50%; background: var(--paper); cursor: pointer; margin: 0; }
-  .opt-row input[type="radio"]:checked { background: var(--ok); border-color: var(--ok); box-shadow: inset 0 0 0 4px var(--paper); }
-  .opt-row input[type="text"] { flex: 1 1 auto; min-width: 0; }
-  .opt-row .btn { flex: 0 0 auto; min-width: 44px; padding: 0 12px; }
+  :root[data-theme="dark"] input[type="text"] { background: rgba(255, 255, 255, .25); }
   .msg { font-family: var(--mono); font-size: .82rem; min-height: 1.4em; margin: 8px 0 0; }
   .msg.ok { color: var(--ok); }
   .msg.bad { color: var(--bad); }
-  .custom-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 10px; }
-  .custom-item { display: flex; gap: 12px; align-items: flex-start; justify-content: space-between; border: 1px solid var(--edge); background: var(--panel); padding: 12px 14px; }
-  .custom-item p { margin: 0; }
-  .custom-item .muted { font-size: .85rem; }
-  .list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 38px 0 14px; }
-  .list-head h3 { margin: 0; flex: 1; }
 
   /* ---------- Ошибка данных и заметки на столе ---------- */
   .sheet.error { --margin-red: var(--bad); }
@@ -558,7 +536,6 @@
     <p class="msg name-msg" id="name-msg" aria-live="polite"></p>
     <div class="actions">
       <button type="button" class="btn" id="btn-start" data-i18n="start"></button>
-      <button type="button" class="btn btn-secondary" id="btn-editor" data-i18n="manage"></button>
     </div>
   </section>
 
@@ -595,6 +572,7 @@
       <p class="hint" id="hint" aria-live="polite"></p>
       <div class="actions">
         <button type="submit" class="btn" id="btn-next" disabled></button>
+        <button type="button" class="btn btn-secondary" id="btn-skip" hidden></button>
       </div>
     </form>
   </section>
@@ -625,7 +603,6 @@
     <div class="actions">
       <button type="button" class="btn" id="btn-restart" data-i18n="restart"></button>
       <button type="button" class="btn btn-secondary" id="btn-pdf" data-i18n="pdfSave"></button>
-      <button type="button" class="btn btn-secondary" id="btn-result-editor" data-i18n="manage"></button>
     </div>
     <!-- Предложение сохранить итоги в PDF -->
     <div class="pdf-offer" id="pdf-offer" role="region" aria-labelledby="pdf-title">
@@ -641,60 +618,6 @@
     <p class="map-legend"><span class="l-ok"><i></i><b data-i18n="mapOk" style="font-weight:700"></b></span><span class="l-bad"><i></i><b data-i18n="mapBad" style="font-weight:700"></b></span><span data-i18n="mapHint"></span></p>
     <div class="review-head"><h3 data-i18n="reviewTitle"></h3><button type="button" class="btn btn-secondary btn-small btn-toggle" id="btn-filter" aria-pressed="false"></button></div>
     <ol class="review" id="review"></ol>
-  </section>
-
-  <!-- Экран 4: свои вопросы -->
-  <section id="screen-editor" class="sheet" hidden aria-labelledby="editor-title">
-    <div class="form-head">
-      <div class="form-id"><span class="form-kicker" data-i18n="formKicker"></span><span class="form-stamp" data-i18n="formStamp"></span></div>
-      <div class="form-fields">
-        <div class="ff ff-name"><span class="ff-label" data-i18n="formName"></span><span class="ff-line js-name"></span></div>
-        <div class="ff"><span class="ff-label" data-i18n="formDate"></span><span class="ff-line js-date"></span></div>
-        <div class="ff"><span class="ff-label" data-i18n="formScore"></span><span class="ff-line"><span class="js-fscore"></span></span></div>
-      </div>
-    </div>
-    <div class="eyebrow" data-i18n="manage"></div>
-    <h1 id="editor-title" tabindex="-1" data-i18n="editorTitle"></h1>
-    <p class="lede" data-i18n="editorIntro"></p>
-
-    <form id="editor-form" novalidate>
-      <label class="field">
-        <span class="field-label" data-i18n="fQuestion"></span>
-        <textarea id="f-question" rows="2"></textarea>
-      </label>
-      <fieldset class="field">
-        <legend class="field-label" data-i18n="fOptions"></legend>
-        <span class="field-note" data-i18n="fOptionsNote" style="margin:0 0 8px"></span>
-        <div class="opt-rows" id="f-options"></div>
-        <button type="button" class="btn btn-secondary btn-small" id="btn-add-option" data-i18n="addOption"></button>
-      </fieldset>
-      <label class="field">
-        <span class="field-label" data-i18n="fExplanation"></span>
-        <textarea id="f-explanation" rows="2"></textarea>
-      </label>
-      <p class="msg" id="f-msg" aria-live="polite"></p>
-      <div class="actions" style="margin-top:8px">
-        <button type="submit" class="btn" data-i18n="save"></button>
-        <button type="button" class="btn btn-secondary" id="btn-editor-back" data-i18n="back"></button>
-      </div>
-    </form>
-
-    <div class="list-head">
-      <h3 data-i18n="myList"></h3>
-      <button type="button" class="btn btn-danger btn-small" id="btn-delete-all" data-i18n="delAll"></button>
-    </div>
-    <p class="msg" id="list-msg" aria-live="polite"></p>
-    <ol class="custom-list" id="custom-list"></ol>
-
-    <h3 data-i18n="exportTitle"></h3>
-    <p class="muted" data-i18n="exportHint"></p>
-    <textarea id="json-box" class="code" spellcheck="false" aria-labelledby="json-label"></textarea>
-    <span id="json-label" hidden>JSON</span>
-    <p class="msg" id="json-msg" aria-live="polite"></p>
-    <div class="actions" style="margin-top:8px">
-      <button type="button" class="btn btn-secondary btn-small" id="btn-export" data-i18n="exportBtn"></button>
-      <button type="button" class="btn btn-secondary btn-small" id="btn-import" data-i18n="importBtn"></button>
-    </div>
   </section>
 
   <!-- Сообщение об ошибке в данных -->
@@ -718,225 +641,204 @@
    correctAnswer — индекс правильного варианта, начиная с 0.
    ===================================================================== */
 const QUESTIONS = [
+  /* ---------- Из .docx: симуляция «Choosing your future» ---------- */
   {
-    question: "What age group did the team choose as the target audience of the project?",
+    question: "In the team's career simulation, how old is the player at Stage 1, when choosing a university major?",
+    options: ["16", "17", "18", "20"],
+    correctAnswer: 1,
+    explanation: "Stage 1 \"Choosing your future\" starts at age 17: you have just finished high school and must choose a university major."
+  },
+  {
+    question: "In Stage 2 of the simulation, what is the consequence of looking for internships and practical work experience, even if they are unpaid?",
     options: [
-      "Young people aged 14 to 18",
-      "Young people aged 16 to 22",
-      "Young people aged 18 to 25",
-      "Adults aged 25 to 35"
+      "You maintain strong academic performance, but you may lack practical experience.",
+      "You gain experience, but you may struggle to balance work and education or afford your expenses.",
+      "You develop additional skills that may help you apply for jobs in tourism, trade and other sectors.",
+      "You improve your qualifications, but you spend more time without a full-time income."
     ],
     correctAnswer: 1,
-    explanation: "According to the Team explanation, the target audience are young people aged from 16 to 22 who live in Izmir and have trouble finding jobs."
+    explanation: "Option C of Stage 2 (internships and practical work) leads to: you gain experience, but you may struggle to balance work and education or afford your expenses."
   },
   {
-    question: "In what format did the team plan to present the final work?",
+    question: "In Stage 4 of the simulation, what happens if you negotiate for a higher salary or additional benefits?",
     options: [
-      "A ten-slide presentation",
-      "A simulation in a game format with ten questions and three responses for each",
-      "A video interview with Izmir employers",
-      "A printed brochure for the school"
+      "You gain experience, but you may struggle to cover your living costs.",
+      "You have more time to search, but you remain without an income.",
+      "You may improve your employment conditions, but the employer could refuse your request.",
+      "You are guaranteed a higher salary."
+    ],
+    correctAnswer: 2,
+    explanation: "Stage 4 \"Accepting a low salary\", option C: you may improve your employment conditions, but the employer could refuse your request."
+  },
+  {
+    question: "In Stage 7 of the simulation, what is the drawback of searching for remote work that lets you stay in Izmir?",
+    options: [
+      "Moving brings additional expenses and personal challenges.",
+      "Competition for remote work can be high.",
+      "You delay the possibility of working abroad.",
+      "You lose access to jobs outside Izmir."
     ],
     correctAnswer: 1,
-    explanation: "The team planned a simulation of a game format with ten questions and three varied responses per each, with links to the webpage and the survey at the end."
+    explanation: "Stage 7, option C: you may access jobs outside Izmir without relocating, but competition for remote work can be high."
   },
   {
-    question: "Who was the team's audience researcher?",
-    options: ["Ulyana", "Akinao", "Jaehoon", "Yara"],
-    correctAnswer: 2,
-    explanation: "Jaehoon was the audience researcher: he came up with ten questions, made a survey and shared it with people in school."
-  },
-  {
-    question: "What did Ulyana do as the impact researcher?",
+    question: "According to the final message of the simulation, what is youth unemployment influenced by?",
     options: [
-      "Created the project's Google site",
-      "Made the survey in Google Forms",
-      "Wrote the cause-and-consequence paragraph and helped with communication",
-      "Researched the issue through the eyes of different organizations"
+      "Only by choosing the right degree",
+      "Only by how hard young people work",
+      "Education, practical experience, employers' needs, wages and the availability of suitable jobs",
+      "Mainly by the number of tourists visiting Izmir"
     ],
     correctAnswer: 2,
-    explanation: "Ulyana made the cause-and-consequence paragraph based on her research and helped with the communication."
+    explanation: "The final message says youth unemployment is not simply a matter of choosing the right degree or working harder: it is also influenced by education, practical experience, employers' needs, wages and the availability of suitable jobs."
   },
   {
-    question: "What did Yara do as the communication researcher?",
+    question: "How was the team's final simulation created?",
     options: [
-      "Gathered basic background data and made it into a Google site",
-      "Ran the survey among students",
-      "Wrote a personal statement about the team's work",
-      "Found statistics on the minimum wage"
+      "By Jaehoon alone, in Google Forms",
+      "With help from a professional programmer and ChatGPT",
+      "By teachers at the school",
+      "It was copied from a government website"
+    ],
+    correctAnswer: 1,
+    explanation: "The Team explanation says the simulation was created using help from a professional programmer and ChatGPT."
+  },
+  /* ---------- Из .docx: итоги опроса ---------- */
+  {
+    question: "What share of survey respondents said they were willing to leave Izmir?",
+    options: ["50%", "75%", "87.5%", "100%"],
+    correctAnswer: 3,
+    explanation: "The audience researcher reports that 75% were concerned about a lack of jobs, 87.5% worried about low starting salaries, and 100% stated they were willing to leave Izmir."
+  },
+  {
+    question: "What did the audience researcher conclude about the students' plans after the survey?",
+    options: [
+      "They were based on detailed knowledge of unemployment data.",
+      "They were based more on anxiety than on facts, so a website with objective information was built.",
+      "Most students planned to stay in Izmir after school.",
+      "The survey showed that students were not worried about jobs."
+    ],
+    correctAnswer: 1,
+    explanation: "50% knew almost nothing about actual unemployment data. Realizing that the students' plans were based more on anxiety than on facts, the team built a website to provide objective information."
+  },
+  {
+    question: "In which type of organization did most respondents' parents or siblings work (62.5%)?",
+    options: [
+      "A Turkish company",
+      "A multinational corporation (as an expatriate/assigned staff)",
+      "Self-employed / Business owner",
+      "NATO"
+    ],
+    correctAnswer: 1,
+    explanation: "Survey question 3: 62.5% chose a multinational corporation (as an expatriate/assigned staff); self-employed, NATO and retired got 12.5% each."
+  },
+  {
+    question: "Which two answers split the survey equally (50% each) as the biggest challenge regarding employment in Izmir?",
+    options: [
+      "Low wages compared to the high cost of living, and lack of job opportunities in specific sectors",
+      "High competition / need for personal connections, and language barrier for foreigners",
+      "Low wages, and language barrier for foreigners",
+      "Lack of job opportunities in specific sectors, and high competition"
     ],
     correctAnswer: 0,
-    explanation: "According to the text, Yara gathered basic background data and made it into a Google site."
+    explanation: "Survey question 5: 50% chose \"Low wages compared to the high cost of living\" and 50% chose \"Lack of job opportunities in specific sectors\"."
   },
+  /* ---------- Из .docx: взгляды разных сторон ---------- */
   {
-    question: "How many people took part in the team's survey?",
-    options: ["5", "8", "10", "16"],
-    correctAnswer: 1,
-    explanation: "The survey results state \"Survey participants: Total - 8 people\", and every question has 8 responses."
-  },
-  {
-    question: "What share of respondents said they are 16 or older?",
-    options: ["37.5%", "50%", "62.5%", "100%"],
+    question: "What share of Turkish firms report an inability to find candidates with the necessary skills?",
+    options: ["15%", "25%", "54%", "75%"],
     correctAnswer: 2,
-    explanation: "For \"Are you 16 or older?\", 62.5% answered \"Yes, I am\" and 37.5% answered \"No, I'm not\"."
+    explanation: "Many companies recognize that jobs and training for young people secure future talent, yet 54% of Turkish firms report an inability to find candidates with the necessary skills."
   },
   {
-    question: "How familiar were respondents with the current unemployment situation in Izmir (question 4-1)?",
+    question: "Which professionals are named as increasingly emigrating to the United States in search of better pay and greater stability?",
     options: [
-      "Most were very familiar",
-      "Half were somewhat familiar, half were not familiar at all",
-      "All were not familiar at all",
-      "75% somewhat familiar, 25% very familiar"
+      "Teachers and nurses",
+      "Doctors and engineers",
+      "Tourism and hotel workers",
+      "Factory workers"
     ],
     correctAnswer: 1,
-    explanation: "The chart for question 4-1 is split equally: 50% \"Somewhat familiar\" and 50% \"Not familiar at all\"."
+    explanation: "Graduates' wages fail to keep pace with high inflation; consequently, an increasing number of professionals, particularly doctors and engineers, are emigrating to the United States."
   },
   {
-    question: "How difficult did respondents think it is to find a good job in Izmir right now (question 4-2)?",
+    question: "Why do employers tend to prioritize hiring people who are \"job-ready\" from day one?",
     options: [
-      "Most said easy or very easy",
-      "Opinions were split equally between difficult and easy",
-      "75% said difficult or very difficult",
-      "Everyone said very difficult"
-    ],
-    correctAnswer: 2,
-    explanation: "Question 4-2: 50% \"Difficult\", 25% \"Very difficult\", 12.5% \"Easy\" and 12.5% \"Very easy\" — 75% chose difficult or very difficult in total."
-  },
-  {
-    question: "How did most respondents answer whether starting salaries in Izmir are enough to cover the cost of living for young adults?",
-    options: [
-      "Yes, they are mostly enough.",
-      "Barely enough, only for basic needs.",
-      "No, they are much too low compared to living costs."
+      "A government rule requires it",
+      "They are wary of the costs of training fresh graduates who lack practical experience",
+      "Job-ready candidates ask for higher salaries",
+      "There are too few university graduates"
     ],
     correctAnswer: 1,
-    explanation: "62.5% chose \"Barely enough, only for basic needs\"; 25% said they are much too low and 12.5% said they are mostly enough."
+    explanation: "Employers, wary of the costs associated with training fresh graduates who lack practical experience, tend to prioritize hiring individuals who are \"job-ready\" from day one."
   },
   {
-    question: "Which sector did half of the respondents name as the most promising for jobs in Izmir?",
+    question: "How did the minimum wage subsidy change from 2025 to 2026?",
     options: [
-      "IT, Tech, and Startups",
-      "Trade, Logistics, and Port-related industries",
-      "Tourism and Hospitality",
-      "Manufacturing and Engineering"
-    ],
-    correctAnswer: 2,
-    explanation: "In question 7, 50% chose \"Tourism and Hospitality\"; IT — 25%, trade and logistics — 12.5%, \"None of them seem promising\" — 12.5%."
-  },
-  {
-    question: "What did most respondents (75%) think about an international school background (fluency in English/foreign languages) in Izmir's job market?",
-    options: [
-      "Yes, it is a huge advantage.",
-      "Somewhat, it helps in certain industries (like tourism or trade).",
-      "No, local connections and Turkish fluency matter much more."
-    ],
-    correctAnswer: 1,
-    explanation: "75% chose \"Somewhat, it helps in certain industries (like tourism or trade)\" and 25% chose \"Yes, it is a huge advantage\"."
-  },
-  {
-    question: "What net minimum wage for 2026 is given in the Ministry's statement?",
-    options: [
-      "1,270 Turkish Lira",
-      "13,800 Turkish Lira",
-      "28,075 Turkish Lira",
-      "48,400 Turkish Lira"
-    ],
-    correctAnswer: 2,
-    explanation: "The Ministry states that the net minimum wage for 2026 has been set at 28,075 Turkish Lira (the Minimum Wage Support is 1,270 Turkish Lira)."
-  },
-  {
-    question: "According to the Ministry, how did the unionization rate among workers change?",
-    options: [
-      "It rose from 9.2% in 2013 to 13.8% in 2026",
-      "It fell from 13.8% in 2013 to 9.2% in 2026",
-      "It rose from 47.94% in 2002 to 77.96% in 2026",
-      "It stayed at 14.8%"
+      "It rose from 1,000 to 1,270 Turkish Lira",
+      "It rose from 1,270 to 28,075 Turkish Lira",
+      "It fell from 1,270 to 1,000 Turkish Lira",
+      "It was cancelled"
     ],
     correctAnswer: 0,
-    explanation: "Among workers the rate rose from 9.2% (2013) to 13.8% (2026). The rise from 47.94% to 77.96% refers to public employees."
+    explanation: "The subsidy will be raised from 1,000 Turkish Lira in 2025 to 1,270 Turkish Lira in 2026; in total 48.4 billion Turkish Lira of support goes to about 1.5 million business establishments."
   },
   {
-    question: "According to the material, what must an employer do to formally hire a refugee in Turkey?",
+    question: "By how much has the net minimum wage for 2026 (28,075 Turkish Lira) increased compared to 2002?",
+    options: ["54%", "100%", "207%", "270%"],
+    correctAnswer: 2,
+    explanation: "The net minimum wage for 2026 has been set at 28,075 Turkish Lira, which represents a 207% increase compared to 2002."
+  },
+  {
+    question: "How did the youth unemployment rate change between 2019 and 2025, according to the cited FRED data?",
     options: [
-      "Nothing: refugees have automatic access to the labour market",
-      "Apply for a work permit, pay a fee, and prove that no Turkish citizen could be found for the role",
-      "Only register the worker with a union",
-      "Get a recommendation from a university"
+      "It rose from 15% to 25%",
+      "It fell from 25% to 15%",
+      "It stayed at about 15%",
+      "It fell from 54% to 25%"
     ],
     correctAnswer: 1,
-    explanation: "Most refugees in Turkey do not have automatic access to the formal labor market: the employer must apply for a work permit, pay a fee, and prove that he or she could not find a Turkish citizen to perform the role."
+    explanation: "The youth unemployment rate stood at 25% in 2019 and has since declined to 15% as of 2025."
   },
   {
-    question: "What cause of high unemployment in Izmir does the Izmir Youth Chariette report name?",
+    question: "Why do many tourists believe more jobs are needed for young people in Izmir?",
     options: [
-      "Education: lack of English and second-language education, few internships, insufficient vocational education",
-      "Only rising housing prices",
-      "A shortage of tourists",
-      "A high unionization rate"
+      "Fewer unemployed young people would invigorate the local economy and improve services for tourists",
+      "More jobs would lower hotel prices",
+      "Tourists want to work in Izmir themselves",
+      "It would reduce traffic congestion"
     ],
     correctAnswer: 0,
-    explanation: "According to this report, one of the causes is education: lack of English and second-language education, weak cooperation between universities and government, lack of internship opportunities and insufficient vocational education in high schools."
+    explanation: "Tourists reason that a decline in youth unemployment would invigorate the local economy and improve the quality of services available to tourists, though some think other matters may be more important."
   },
+  /* ---------- Из .docx: причины и последствия ---------- */
   {
-    question: "What gap does the report by Hakan Erkan and the ILO describe for 1980–2002?",
+    question: "According to the Statista forecast, how will the unemployment rate change over the next five years?",
     options: [
-      "Employment grew faster than the economy",
-      "GNP grew by an average of 4% a year, while employment grew by about 0.8%",
-      "GNP grew by 7% a year, while employment grew by 4%",
-      "Neither the economy nor employment grew"
+      "It will fall by 0.9 percentage points",
+      "It will increase by 0.9 percentage points",
+      "It will increase by 2.47 percentage points",
+      "It will stay the same"
     ],
     correctAnswer: 1,
-    explanation: "In 1980–2002 Gross National Product grew by an average of 4% a year, with employment growing by about 0.8%. In 2002–2006 economic growth reached over seven percent, while employment growth remained the same."
+    explanation: "According to the forecast by the Statista research department, the unemployment rate will increase by 0.9 percentage points over the next five years."
   },
   {
-    question: "What does the Izmir University of Economics report name as the major reason for high unemployment in Izmir?",
-    options: [
-      "Automation in factories",
-      "Low education level among migrant workers",
-      "A shortage of shops",
-      "High taxes"
-    ],
-    correctAnswer: 1,
-    explanation: "According to this report, the major reason is low education level among migrant workers, as well as minor bias towards gender and societal position."
-  },
-  {
-    question: "What youth unemployment rate for 2026 is cited from tradeconomics?",
-    options: ["2.47%", "9.2%", "14.8%", "28%"],
+    question: "Which factor does the IZKA report link to the fall in employment in 2020?",
+    options: ["Automation", "The minimum wage increase", "COVID-19", "Tourism"],
     correctAnswer: 2,
-    explanation: "The text says that, according to tradeconomics, youth unemployment rates by the value of 2026 appear to be at 14.8 percent."
+    explanation: "According to the IZKA report, COVID-19 affected unemployment: in 2020 employment decreased by almost two thousand people."
   },
   {
-    question: "According to the impact researcher, which consequence of the issue was particularly difficult to find data about?",
+    question: "What does the OECD report say about productivity in Turkey?",
     options: [
-      "Rising prices",
-      "Homelessness, because there was no official evidence or statistics",
-      "Emigration to other countries",
-      "A decline in tourism"
+      "Productivity and potential growth per worker have been significantly lowering, especially in service sectors",
+      "Productivity has grown fastest in service sectors",
+      "Productivity fell only in manufacturing",
+      "Productivity has not changed since 1990"
     ],
-    correctAnswer: 1,
-    explanation: "The personal statement says the main consequences included homelessness, which was particularly difficult to find data about, since there was no official evidence or statistics about it."
-  },
-  {
-    question: "According to \"Ways to Get Hired\", speakers of which languages do hotels, shops and cafes in Izmir like hiring?",
-    options: [
-      "Turkish and Arabic",
-      "English and German",
-      "French and Spanish",
-      "Russian and Chinese"
-    ],
-    correctAnswer: 1,
-    explanation: "Many guests from other countries visit Izmir every year, so hotels, shops and cafes like hiring workers who speak English or German."
-  },
-  {
-    question: "What argument against creating more jobs is given in the residents' view?",
-    options: [
-      "New jobs would worsen living conditions",
-      "Creating more jobs may require more tax and government spending",
-      "Young people do not want to work",
-      "Refugees would take the new jobs"
-    ],
-    correctAnswer: 1,
-    explanation: "Residents say more jobs can reduce unemployment and improve living conditions; however, creating more jobs may require more tax and government spending."
+    correctAnswer: 0,
+    explanation: "The OECD report states that although economic growth has been relatively stable since 1990, productivity and potential growth per worker have been significantly lowering, especially in service sectors."
   }
 ];
 
@@ -947,8 +849,8 @@ const UI = {
   en: {
     eyebrow: "Quiz based on the project materials",
     title: "Lack of job opportunities for young people within Izmir",
-    intro: "Questions are based on the team's research: project goals, team roles, the school survey results, Ministry data, and the causes and consequences of unemployment.",
-    metaCount: (n, c) => c ? `Questions: ${n} (including ${c} of your own)` : `Questions: ${n}`,
+    intro: "Questions are based on the team's research: the career simulation, the school survey results, the views of residents, businesses and the government, and the causes and forecasts of unemployment.",
+    metaCount: (n) => `Questions: ${n}`,
     metaName: "Write your name in the Name field at the top of the form, then press “Start quiz”.",
     metaOne: "Each question has one correct answer. Questions and answer options are shuffled every time you start.",
     namePlaceholder: "write your name here",
@@ -982,7 +884,6 @@ const UI = {
     mapHint: "Press a number to jump to its review.",
     mapCell: (n, ok) => `Question ${n}: ${ok ? "correct" : "wrong"}. Go to review`,
     start: "Start quiz",
-    manage: "My questions",
     progress: (i, n) => `Question ${i} of ${n}`,
     progressLabel: "Quiz progress",
     progressValue: (i, n) => `${i} of ${n} answered`,
@@ -990,6 +891,9 @@ const UI = {
     finish: "Finish quiz",
     hintChoose: "Choose one answer.",
     hintFirst: "Please choose an answer first.",
+    skip: "Skip \u2014 answer later",
+    hintSkipped: "You skipped this question earlier \u2014 answer it now.",
+    skippedCount: (n) => `${n} skipped`,
     done: "Quiz complete",
     yourResult: "Your result",
     scoreOf: (c, n) => `${c} of ${n}`,
@@ -1001,49 +905,15 @@ const UI = {
     reviewTitle: "Answer review",
     correct: "Correct",
     wrong: "Mistake",
-    own: "My question",
     yourAnswer: "Your answer: ",
     rightAnswer: "Correct answer: ",
     footer: "Source: “Lack of job opportunities for young people within Izmir” (team research project)",
     themeToDark: "Dark theme",
     themeToLight: "Light theme",
     errorTitle: "Error in quiz data",
-    editorTitle: "Add your own questions",
-    editorIntro: "Your questions are saved in this browser and added to the end of the quiz. They are shown as written, in any language. To make them part of the file for everyone, export them as JSON and paste them into the QUESTIONS array in index.html.",
-    fQuestion: "Question",
-    fOptions: "Answer options",
-    fOptionsNote: "Mark the correct answer with the round button. At least 2 options.",
-    fOption: (i) => `Option ${i}`,
-    fCorrectFor: (i) => `Option ${i} is correct`,
-    removeOption: (i) => `Remove option ${i}`,
-    addOption: "+ Add option",
-    fExplanation: "Explanation (optional)",
-    save: "Save question",
-    back: "Back",
-    saved: "Question saved.",
-    errQuestion: "Enter the question text.",
-    errOptions: "Fill in at least two answer options.",
-    errCorrect: "Mark the correct answer.",
-    errStorage: "Could not save: browser storage is unavailable. The change is kept only until the page is reloaded.",
-    storageOff: "Browser storage is unavailable here (for example, in a built-in preview, a sandboxed frame or with site data blocked). The theme, your name and your questions will not be remembered after reloading. Open index.html in a regular browser or on GitHub Pages.",
-    delAll: "Delete all",
-    confirmDeleteAll: (n) => `Delete all your questions (${n})? This cannot be undone.`,
-    deleted: "Question deleted.",
-    deletedAll: "All your questions have been deleted.",
-    resetAll: "Reset saved data (theme, name, my questions)",
-    confirmReset: "Delete all saved data: theme, your name and your questions? This cannot be undone.",
-    myList: "My saved questions",
-    empty: "You have not added any questions yet.",
-    optionsCount: (n, k) => `${n} options · correct: ${k}`,
-    del: "Delete",
-    confirmDelete: "Delete this question?",
-    exportTitle: "Export / import (JSON)",
-    exportHint: "“Export” puts your questions into the box below — copy them to keep or share. To import, paste JSON into the box and press “Import”.",
-    exportBtn: "Export",
-    importBtn: "Import",
-    exported: (n) => `Exported questions: ${n}.`,
-    imported: (n) => `Imported questions: ${n}.`,
-    importErr: "Could not import: the text is not a valid list of questions.",
+    storageOff: "Browser storage is unavailable here (for example, in a built-in preview, a sandboxed frame or with site data blocked). The theme and your name will not be remembered after reloading. Open index.html in a regular browser or on GitHub Pages.",
+    resetAll: "Reset saved data (theme, name)",
+    confirmReset: "Delete all saved data: theme and your name? This cannot be undone.",
     dataErr: {
       empty: "The QUESTIONS array is empty.",
       text: (n) => `Question #${n}: missing question text.`,
@@ -1059,9 +929,9 @@ const UI = {
    Весь текст выводится через textContent (без innerHTML).
    ===================================================================== */
 
-const STORE = { theme: "izmirQuiz.theme", custom: "izmirQuiz.custom", name: "izmirQuiz.name" };
-/* старый ключ языка из прошлых версий — удаляется при сбросе */
-const LEGACY_LANG_KEY = "izmirQuiz.lang";
+const STORE = { theme: "izmirQuiz.theme", name: "izmirQuiz.name" };
+/* ключи прошлых версий (язык, свои вопросы) — удаляются при сбросе */
+const LEGACY_KEYS = ["izmirQuiz.lang", "izmirQuiz.custom"];
 const NAME_MAX = 60;
 const MIN_OPTIONS = 2;
 const GOOD_RATIO = 0.7;
@@ -1069,13 +939,12 @@ const GOOD_RATIO = 0.7;
 const $ = (id) => document.getElementById(id);
 const screens = {
   start: $("screen-start"), quiz: $("screen-quiz"), result: $("screen-result"),
-  editor: $("screen-editor"), error: $("screen-error")
+  error: $("screen-error")
 };
 
 let studentName = "";
 let currentScreen = "start";
-let customQuestions = [];
-let quiz = { list: [], index: 0, answers: [] };
+let quiz = { list: [], index: 0, answers: [], skipped: new Set() };
 let onlyMistakes = false;
 
 /* ---------- Хранилище (с защитой от недоступного localStorage) ---------- */
@@ -1097,11 +966,9 @@ function storageAvailable() {
 /* ---------- Тексты ---------- */
 const ui = () => UI.en;
 
-/** Текст из данных: строка (или объект {en: ...} из старых экспортов JSON). */
+/** Текст из данных: строка, иначе пусто. */
 function tr(value) {
-  if (typeof value === "string") return value;
-  if (value && typeof value === "object" && typeof value.en === "string") return value.en;
-  return "";
+  return typeof value === "string" ? value : "";
 }
 
 /** Подставляет тексты в элементы с атрибутом data-i18n. */
@@ -1177,8 +1044,7 @@ function el(tag, className, text) {
 }
 
 function renderStartCount() {
-  const total = QUESTIONS.length + customQuestions.length;
-  $("start-count").textContent = ui().metaCount(total, customQuestions.length);
+  $("start-count").textContent = ui().metaCount(QUESTIONS.length);
 }
 
 /* ---------- Прохождение теста ---------- */
@@ -1224,10 +1090,8 @@ function confirmName() {
 function startQuiz() {
   if (!confirmName()) return;
   // Новая сессия — новый порядок вопросов и вариантов ответа
-  const list = shuffled(QUESTIONS.map((q) => ({ ...q, own: false }))
-    .concat(customQuestions.map((q) => ({ ...q, own: true }))))
-    .map(withShuffledOptions);
-  quiz = { list, index: 0, answers: new Array(list.length).fill(null) };
+  const list = shuffled(QUESTIONS).map(withShuffledOptions);
+  quiz = { list, index: 0, answers: new Array(list.length).fill(null), skipped: new Set() };
   onlyMistakes = false;
   showScreen("quiz");
   renderQuestion(true);
@@ -1332,28 +1196,59 @@ function renderTally() {
   tally.replaceChildren();
   quiz.list.forEach((q, i) => {
     const answer = quiz.answers[i];
-    const state = answer === null ? (i === quiz.index ? "is-current" : "")
+    const state = answer === null
+      ? (i === quiz.index ? "is-current" : quiz.skipped.has(i) ? "is-skipped" : "")
       : answer === q.correctAnswer ? "is-ok" : "is-bad";
     tally.append(el("li", state));
   });
 }
 
 /* ---------- Прохождение теста (startQuiz — выше) ---------- */
-/** Рисует текущий вопрос. moveFocus=false — при смене языка, чтобы не сбивать фокус. */
-function renderQuestion(moveFocus) {
+/** Следующий неотвеченный вопрос после from (по кругу), кроме самого from; -1 — таких нет. */
+function nextUnanswered(from) {
   const total = quiz.list.length;
-  const q = quiz.list[quiz.index];
-  const chosen = quiz.answers[quiz.index];
-  const isLast = quiz.index === total - 1;
+  for (let step = 1; step < total; step += 1) {
+    const i = (from + step) % total;
+    if (quiz.answers[i] === null) return i;
+  }
+  return -1;
+}
 
-  $("progress-text").textContent = ui().progress(quiz.index + 1, total);
-  const percent = Math.round((quiz.index / total) * 100);
+const answeredCount = () => quiz.answers.filter((a) => a !== null).length;
+
+/** Кнопки и подсказка под вопросом: Next/Finish, Skip, напоминание о пропуске. */
+function renderQuizActions() {
+  const chosen = quiz.answers[quiz.index];
+  const hasOther = nextUnanswered(quiz.index) !== -1;
+  const next = $("btn-next");
+  next.disabled = chosen === null;
+  next.textContent = hasOther ? ui().next : ui().finish;
+  $("btn-skip").textContent = ui().skip;
+  $("btn-skip").hidden = chosen !== null || !hasOther;
+  $("hint").textContent = chosen !== null ? ""
+    : quiz.skipped.has(quiz.index) ? ui().hintSkipped : ui().hintChoose;
+}
+
+function renderProgress() {
+  const total = quiz.list.length;
+  const answered = answeredCount();
+  const skipped = quiz.answers.filter((a, i) => a === null && quiz.skipped.has(i)).length;
+  const text = ui().progress(quiz.index + 1, total);
+  $("progress-text").textContent = skipped ? `${text} \u00b7 ${ui().skippedCount(skipped)}` : text;
+  const percent = Math.round((answered / total) * 100);
   $("progress-percent").textContent = `${percent}%`;
   $("progress-fill").style.width = `${percent}%`;
   const bar = $("progress-bar");
   bar.setAttribute("aria-valuemax", String(total));
-  bar.setAttribute("aria-valuenow", String(quiz.index));
-  bar.setAttribute("aria-valuetext", ui().progressValue(quiz.index, total));
+  bar.setAttribute("aria-valuenow", String(answered));
+  bar.setAttribute("aria-valuetext", ui().progressValue(answered, total));
+}
+
+/** Рисует текущий вопрос. moveFocus=false — при смене языка, чтобы не сбивать фокус. */
+function renderQuestion(moveFocus) {
+  const q = quiz.list[quiz.index];
+  const chosen = quiz.answers[quiz.index];
+  renderProgress();
 
   $("q-num").textContent = String(quiz.index + 1).padStart(2, "0");
   $("question-text").textContent = tr(q.question);
@@ -1379,11 +1274,7 @@ function renderQuestion(moveFocus) {
   $("explain-slot").replaceChildren();
   if (chosen !== null) gradeQuestion(q, chosen, !moveFocus);
 
-  const next = $("btn-next");
-  next.disabled = chosen === null;
-  next.textContent = isLast ? ui().finish : ui().next;
-  $("hint").textContent = chosen === null ? ui().hintChoose : "";
-
+  renderQuizActions();
   renderTally();
   renderFormHead();
   if (moveFocus) {
@@ -1461,8 +1352,8 @@ function onSelect(event) {
   const chosen = Number(event.target.value);
   quiz.answers[quiz.index] = chosen;
   gradeQuestion(quiz.list[quiz.index], chosen, false);
-  $("btn-next").disabled = false;
-  $("hint").textContent = "";
+  renderQuizActions();
+  renderProgress();
   renderTally();
   renderFormHead();
   // Заблокированные радиокнопки не должны быть ловушкой фокуса
@@ -1475,13 +1366,24 @@ function onQuizSubmit(event) {
     $("hint").textContent = ui().hintFirst;
     return;
   }
-  if (quiz.index < quiz.list.length - 1) {
-    quiz.index += 1;
+  const next = nextUnanswered(quiz.index);
+  if (next !== -1) {
+    quiz.index = next;
     renderQuestion(true);
   } else {
     showScreen("result");
     renderResult(true);
   }
+}
+
+/** «Пропустить»: вопрос остаётся без ответа и вернётся после остальных. */
+function onSkip() {
+  if (quiz.answers[quiz.index] !== null) return;
+  const next = nextUnanswered(quiz.index);
+  if (next === -1) return; // последний неотвеченный пропустить нельзя
+  quiz.skipped.add(quiz.index);
+  quiz.index = next;
+  renderQuestion(true);
 }
 
 /* ---------- Результат ---------- */
@@ -1583,7 +1485,6 @@ function reviewItem(q, i) {
 
   const top = el("div", "review-top");
   top.append(el("span", `badge ${ok ? "ok" : "bad"}`, ok ? ui().correct : ui().wrong));
-  if (q.own) top.append(el("span", "badge own", ui().own));
   item.append(top, el("div", "review-q", `${i + 1}. ${tr(q.question)}`));
 
   const yours = el("p", `answer-line ${ok ? "correct" : "your-bad"}`);
@@ -1603,207 +1504,27 @@ function reviewItem(q, i) {
   return item;
 }
 
-/* ---------- Свои вопросы: хранение ---------- */
-/** Оставляет только корректные вопросы и приводит их к простому виду. */
-function sanitizeCustom(list) {
-  if (!Array.isArray(list)) return [];
-  return list
-    .filter((q, i) => questionError(q, i + 1) === null)
-    .map((q) => ({
-      question: q.question,
-      options: q.options.slice(),
-      correctAnswer: q.correctAnswer,
-      explanation: q.explanation || ""
-    }));
-}
-
-function loadCustom() {
-  try { customQuestions = sanitizeCustom(JSON.parse(storeGet(STORE.custom) || "[]")); }
-  catch (e) { customQuestions = []; }
-}
-
-function saveCustom() {
-  return storeSet(STORE.custom, JSON.stringify(customQuestions));
-}
-
-/* ---------- Свои вопросы: форма ---------- */
-function openEditor() {
-  showScreen("editor");
-  if ($("f-options").children.length === 0) resetForm();
-  renderCustomList();
-  $("editor-title").focus({ preventScroll: true });
-}
-
-function addOptionRow(value) {
-  const row = el("div", "opt-row");
-  const radio = document.createElement("input");
-  radio.type = "radio";
-  radio.name = "f-correct";
-  const text = document.createElement("input");
-  text.type = "text";
-  text.value = value || "";
-  const remove = el("button", "btn btn-danger btn-small", "✕");
-  remove.type = "button";
-  remove.addEventListener("click", () => {
-    if ($("f-options").children.length <= MIN_OPTIONS) return;
-    row.remove();
-    relabelOptionRows();
-  });
-  row.append(radio, text, remove);
-  $("f-options").append(row);
-  relabelOptionRows();
-  return text;
-}
-
-/** Обновляет подписи и доступность кнопок удаления у строк вариантов. */
-function relabelOptionRows() {
-  const rows = Array.from($("f-options").children);
-  rows.forEach((row, i) => {
-    const [radio, text, remove] = row.children;
-    radio.setAttribute("aria-label", ui().fCorrectFor(i + 1));
-    text.setAttribute("aria-label", ui().fOption(i + 1));
-    text.placeholder = ui().fOption(i + 1);
-    remove.setAttribute("aria-label", ui().removeOption(i + 1));
-    remove.disabled = rows.length <= MIN_OPTIONS;
-  });
-}
-
-function resetForm() {
-  $("f-question").value = "";
-  $("f-explanation").value = "";
-  $("f-options").replaceChildren();
-  for (let i = 0; i < 3; i++) addOptionRow("");
-}
-
 function setMsg(id, text, kind) {
   const node = $(id);
   node.textContent = text;
   node.className = `msg ${kind || ""}`;
 }
 
-/** Читает форму; возвращает {question} или {error}. */
-function readForm() {
-  const question = $("f-question").value.trim();
-  const rows = Array.from($("f-options").children);
-  const filled = rows
-    .map((row) => ({ text: row.children[1].value.trim(), correct: row.children[0].checked }))
-    .filter((o) => o.text);
-  const correctAnswer = filled.findIndex((o) => o.correct);
-
-  if (!question) return { error: ui().errQuestion, focus: "f-question" };
-  if (filled.length < MIN_OPTIONS) return { error: ui().errOptions };
-  if (correctAnswer < 0) return { error: ui().errCorrect };
-  return {
-    question: {
-      question,
-      options: filled.map((o) => o.text),
-      correctAnswer,
-      explanation: $("f-explanation").value.trim()
-    }
-  };
-}
-
-function onEditorSubmit(event) {
-  event.preventDefault();
-  const result = readForm();
-  if (result.error) {
-    setMsg("f-msg", result.error, "bad");
-    if (result.focus) $(result.focus).focus();
-    return;
-  }
-  customQuestions = customQuestions.concat([result.question]);
-  const stored = saveCustom();
-  setMsg("f-msg", stored ? ui().saved : ui().errStorage, stored ? "ok" : "bad");
-  resetForm();
-  renderCustomList();
-  renderStartCount();
-  $("f-question").focus();
-}
-
-function renderCustomList() {
-  const list = $("custom-list");
-  list.replaceChildren();
-  $("btn-delete-all").hidden = customQuestions.length === 0;
-  if (customQuestions.length === 0) {
-    list.append(el("li", "muted", ui().empty));
-    return;
-  }
-  customQuestions.forEach((q, i) => {
-    const item = el("li", "custom-item");
-    const info = el("div");
-    info.append(
-      el("p", "", `${i + 1}. ${tr(q.question)}`),
-      el("p", "muted", ui().optionsCount(q.options.length, tr(q.options[q.correctAnswer])))
-    );
-    const del = el("button", "btn btn-danger btn-small", ui().del);
-    del.type = "button";
-    del.addEventListener("click", () => deleteCustom(i));
-    item.append(info, del);
-    list.append(item);
-  });
-}
-
-/** Заменяет список своих вопросов, сохраняет и обновляет экран. */
-function updateCustom(next, okText) {
-  customQuestions = next;
-  const stored = saveCustom();
-  setMsg("list-msg", stored ? okText : ui().errStorage, stored ? "ok" : "bad");
-  renderCustomList();
-  renderStartCount();
-}
-
-function deleteCustom(index) {
-  if (!window.confirm(ui().confirmDelete)) return;
-  updateCustom(customQuestions.filter((_, i) => i !== index), ui().deleted);
-  $("editor-title").focus({ preventScroll: true });
-}
-
-function deleteAllCustom() {
-  if (!window.confirm(ui().confirmDeleteAll(customQuestions.length))) return;
-  updateCustom([], ui().deletedAll);
-}
-
-/** Полный сброс: тема, язык и свои вопросы. Возвращает к настройкам по умолчанию. */
+/** Полный сброс: тема и имя (и ключи прошлых версий). Возвращает к настройкам по умолчанию. */
 function resetAll() {
   if (!window.confirm(ui().confirmReset)) return;
-  Object.values(STORE).forEach(storeRemove);
-  storeRemove(LEGACY_LANG_KEY);
-  customQuestions = [];
+  Object.values(STORE).concat(LEGACY_KEYS).forEach(storeRemove);
   studentName = "";
   $("student-name").value = "";
   const systemDark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
   document.documentElement.setAttribute("data-theme", systemDark ? "dark" : "light");
   applyStaticTexts();
-  renderCustomList();
   showScreen("start");
-}
-
-/* ---------- Экспорт / импорт ---------- */
-function exportCustom() {
-  $("json-box").value = JSON.stringify(customQuestions, null, 2);
-  setMsg("json-msg", ui().exported(customQuestions.length), "ok");
-}
-
-function importCustom() {
-  let parsed;
-  try { parsed = JSON.parse($("json-box").value); } catch (e) { parsed = null; }
-  const list = Array.isArray(parsed) ? parsed : (parsed && typeof parsed === "object" ? [parsed] : null);
-  const valid = list ? sanitizeCustom(list) : [];
-  if (!list || valid.length === 0 || valid.length !== list.length) {
-    setMsg("json-msg", ui().importErr, "bad");
-    return;
-  }
-  customQuestions = customQuestions.concat(valid);
-  const stored = saveCustom();
-  setMsg("json-msg", stored ? ui().imported(valid.length) : ui().errStorage, stored ? "ok" : "bad");
-  renderCustomList();
-  renderStartCount();
 }
 
 /* ---------- Запуск ---------- */
 (function init() {
   $("storage-notice").hidden = storageAvailable();
-  loadCustom();
   $("btn-theme").addEventListener("click", toggleTheme);
   $("student-name").value = (storeGet(STORE.name) || "").slice(0, NAME_MAX);
   applyStaticTexts();
@@ -1827,19 +1548,12 @@ function importCustom() {
   $("btn-pdf-offer").addEventListener("click", savePdf);
   $("btn-pdf-dismiss").addEventListener("click", () => { $("pdf-offer").hidden = true; $("btn-pdf").focus(); });
   $("btn-restart").addEventListener("click", startQuiz);
-  $("btn-editor").addEventListener("click", openEditor);
-  $("btn-result-editor").addEventListener("click", openEditor);
-  $("btn-editor-back").addEventListener("click", () => { showScreen("start"); $("btn-start").focus(); });
-  $("btn-add-option").addEventListener("click", () => addOptionRow("").focus());
-  $("btn-export").addEventListener("click", exportCustom);
-  $("btn-import").addEventListener("click", importCustom);
-  $("btn-delete-all").addEventListener("click", deleteAllCustom);
   $("btn-reset").addEventListener("click", resetAll);
   $("quiz-form").addEventListener("submit", onQuizSubmit);
+  $("btn-skip").addEventListener("click", onSkip);
   $("options").addEventListener("keydown", onOptionsKeydown);
   if (window.ResizeObserver) new ResizeObserver(redrawCircles).observe($("options"));
   $("btn-filter").addEventListener("click", () => { onlyMistakes = !onlyMistakes; applyReviewFilter(); });
-  $("editor-form").addEventListener("submit", onEditorSubmit);
 })();
 </script>
 </body>

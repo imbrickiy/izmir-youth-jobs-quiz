@@ -13,7 +13,7 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const PAGE_PATH = join(ROOT, "index.html");
 const PAGE_URL = pathToFileURL(PAGE_PATH).href;
-const BUILTIN_COUNT = 22;
+const BUILTIN_COUNT = 20;
 const STARTUP_TIMEOUT_MS = 15000;
 const CALL_TIMEOUT_MS = 15000;
 
@@ -122,7 +122,7 @@ async function reload() {
   await loaded;
 }
 
-/** Выполняет тело функции в странице. Доступны $$(id), click(sel), begin(name), answerAll(pick), addCustom(...). */
+/** Выполняет тело функции в странице. Доступны $$(id), click(sel), begin(name), answerAll(pick). */
 async function page(body) {
   const expression = `(async () => {
     const $$ = (id) => document.getElementById(id);
@@ -138,15 +138,6 @@ async function page(body) {
         inputs[pick(quiz.list[quiz.index], quiz.index, inputs.length)].click();
         $$("btn-next").click();
       }
-    };
-    const addCustom = (q, opts, correct, expl = "") => {
-      $$("f-question").value = q;
-      const rows = () => [...$$("f-options").children];
-      while (rows().length < opts.length) $$("btn-add-option").click();
-      rows().forEach((r, i) => { r.children[1].value = opts[i] || ""; r.children[0].checked = i === correct; });
-      $$("f-explanation").value = expl;
-      click("#editor-form button[type=submit]");
-      return $$("f-msg").textContent;
     };
     ${body}
   })()`;
@@ -185,7 +176,7 @@ test("Файл автономный: нет внешних скриптов, с�
   assert(!/\.innerHTML\s*=|insertAdjacentHTML|document\.write/.test(html), "Используется небезопасная вставка HTML");
 });
 
-test("Данные: 22 вопроса, только английский текст, правильный индекс в диапазоне", async () => {
+test(`Данные: ${BUILTIN_COUNT} вопроса, только английский текст, правильный индекс в диапазоне`, async () => {
   const r = await page(`
     const problems = [];
     const both = (v) => typeof v === "string" && v.trim() !== "" && !/[а-яё]/i.test(v);
@@ -225,7 +216,7 @@ test("Стартовый экран: только английский, нет �
     lang: document.documentElement.lang,
     title: $$("start-title").textContent,
     count: $$("start-count").textContent,
-    visible: ["start","quiz","result","editor","error"].filter((s) => !$$("screen-" + s).hidden),
+    visible: ["start","quiz","result","error"].filter((s) => !$$("screen-" + s).hidden),
     notice: $$("storage-notice").hidden,
     switcher: document.querySelectorAll("#lang-group, [data-lang]").length,
     cyrillic: /[а-яё]/i.test(document.body.innerText)
@@ -234,7 +225,7 @@ test("Стартовый экран: только английский, нет �
   eq(r.switcher, 0, "Переключателя языка быть не должно");
   eq(r.cyrillic, false, "На странице не должно быть русского текста");
   eq(r.title, "Lack of job opportunities for young people within Izmir", "Заголовок");
-  eq(r.count, "Questions: 22", "Счётчик вопросов");
+  eq(r.count, `Questions: ${BUILTIN_COUNT}`, "Счётчик вопросов");
   eq(r.visible, ["start"], "Видимые экраны");
   eq(r.notice, true, "Предупреждение о хранилище не должно показываться");
 });
@@ -250,7 +241,7 @@ test("Нельзя перейти дальше без выбора ответа"
   eq(r.disabled, true, "Кнопка «Далее» должна быть неактивна");
   eq(r.index, 0, "Тест не должен перейти к следующему вопросу");
   eq(r.hint, "Please choose an answer first.", "Подсказка");
-  eq(r.progress, "Question 1 of 22", "Прогресс");
+  eq(r.progress, `Question 1 of ${BUILTIN_COUNT}`, "Прогресс");
 });
 
 test("Правильный ответ не раскрывается до конца теста", async () => {
@@ -350,12 +341,13 @@ test("Итог: лист ответов с отметками и фильтр «
     res.visibleAfterReset = [...document.querySelectorAll(".review-item")].filter((li) => li.offsetParent !== null).length;
     return res;
   `);
-  eq(r.cells, 22, "Клеток в листе ответов");
-  eq(r.bad, ["1", "5", "9", "13", "17", "21"], "Клетки с ошибками");
+  eq(r.cells, BUILTIN_COUNT, "Клеток в листе ответов");
+  const everyFourth = Array.from({ length: BUILTIN_COUNT }, (_, i) => i).filter((i) => i % 4 === 0).map((i) => String(i + 1));
+  eq(r.bad, everyFourth, "Клетки с ошибками");
   eq(r.filterShown, true, "Кнопка фильтра видна при ошибках");
-  eq(r.visibleAfterFilter, 6, "С фильтром видны только ошибки");
+  eq(r.visibleAfterFilter, everyFourth.length, "С фильтром видны только ошибки");
   eq(r.visibleAllBad, true, "Видимые пункты — только ошибки");
-  eq(r.visibleAfterReset, 22, "Без фильтра видны все пункты");
+  eq(r.visibleAfterReset, BUILTIN_COUNT, "Без фильтра видны все пункты");
 });
 
 test("Прогресс растёт, последняя кнопка — «Finish quiz»", async () => {
@@ -377,7 +369,73 @@ test("Прогресс растёт, последняя кнопка — «Finis
   eq(r.at(-1), "Finish quiz", "Текст последней кнопки");
 });
 
-test("Все ответы верные → 22 из 22, все отмечены «Correct»", async () => {
+test("Пропуск: вопрос остаётся без ответа и возвращается после остальных", async () => {
+  await fresh();
+  const r = await page(`
+    begin();
+    const first = quiz.list[0].question;
+    const skipVisible = !$$("btn-skip").hidden;
+    $$("btn-skip").click();
+    const after = { index: quiz.index, answer: quiz.answers[0], progress: $$("progress-text").textContent,
+      skippedCell: $$("tally").children[0].className };
+    // ответить на все остальные по порядку
+    for (let i = 1; i < quiz.list.length; i++) {
+      const q = quiz.list[quiz.index];
+      document.querySelectorAll("#options input")[q.correctAnswer].click();
+      $$("btn-next").click();
+    }
+    return { skipVisible, after, backTo: quiz.index, screen: currentScreen,
+      text: $$("question-text").textContent === first, hint: $$("hint").textContent,
+      skipHidden: $$("btn-skip").hidden, nextLabel: $$("btn-next").textContent, disabled: $$("btn-next").disabled };
+  `);
+  eq(r.skipVisible, true, "Кнопка Skip видна у неотвеченного вопроса");
+  eq(r.after.index, 1, "После пропуска — следующий вопрос");
+  eq(r.after.answer, null, "Пропущенный вопрос без ответа");
+  assert(r.after.progress.includes("1 skipped"), "Прогресс показывает число пропущенных: " + r.after.progress);
+  eq(r.after.skippedCell, "is-skipped", "В полоске отметок пропущенный выделен");
+  eq(r.screen, "quiz", "Итог не показывается, пока есть пропущенный");
+  eq(r.backTo, 0, "Возврат к пропущенному вопросу");
+  eq(r.text, true, "Показан тот же вопрос");
+  assert(/skipped this question earlier/.test(r.hint), "Подсказка о пропуске: " + r.hint);
+  eq(r.skipHidden, true, "Последний неотвеченный пропустить нельзя");
+  eq(r.disabled, true, "Без ответа дальше нельзя");
+  eq(r.nextLabel, "Finish quiz", "Последний оставшийся — «Finish quiz»");
+});
+
+test("Пропуск: после ответа на пропущенный открывается итог со всеми ответами", async () => {
+  await fresh();
+  const r = await page(`
+    begin();
+    $$("btn-skip").click(); $$("btn-skip").click(); // пропустить 1-й и 2-й
+    const guard = quiz.list.length * 3;
+    for (let n = 0; currentScreen === "quiz" && n < guard; n++) {
+      const q = quiz.list[quiz.index];
+      document.querySelectorAll("#options input")[q.correctAnswer].click();
+      $$("btn-next").click();
+    }
+    return { screen: currentScreen, answered: quiz.answers.every((a) => a !== null), score: $$("score").textContent };
+  `);
+  eq(r.screen, "result", "Итог после всех ответов");
+  eq(r.answered, true, "Все вопросы отвечены");
+  assert(r.score === `${BUILTIN_COUNT} of ${BUILTIN_COUNT}`, "Счёт учитывает все вопросы: " + r.score);
+});
+
+test("Пропуск: кнопка скрыта после ответа, Enter по-прежнему требует ответ", async () => {
+  await fresh();
+  const r = await page(`
+    begin();
+    document.querySelectorAll("#options input")[0].click();
+    const hiddenAfter = $$("btn-skip").hidden;
+    $$("btn-next").click();
+    $$("quiz-form").requestSubmit();
+    return { hiddenAfter, index: quiz.index, hint: $$("hint").textContent };
+  `);
+  eq(r.hiddenAfter, true, "Skip скрыт у отвеченного вопроса");
+  eq(r.index, 1, "Отправка формы без ответа не двигает вперёд");
+  eq(r.hint, "Please choose an answer first.", "Подсказка без ответа");
+});
+
+test("Все ответы верные → полный балл, все отмечены «Correct»", async () => {
   await fresh();
   const r = await page(`
     begin();
@@ -386,12 +444,12 @@ test("Все ответы верные → 22 из 22, все отмечены �
       ok: document.querySelectorAll(".review-item.is-ok").length, note: $$("score-note").textContent };
   `);
   eq(r.screen, "result", "Экран результата");
-  eq(r.score, "22 of 22", "Счёт");
-  eq(r.ok, 22, "Верных в разборе");
+  eq(r.score, `${BUILTIN_COUNT} of ${BUILTIN_COUNT}`, "Счёт");
+  eq(r.ok, BUILTIN_COUNT, "Верных в разборе");
   assert(r.note.includes("Excellent"), "Сообщение об отличном результате");
 });
 
-test("Все ответы неверные → 0 из 22, показаны правильный ответ и пояснение", async () => {
+test("Все ответы неверные → 0 баллов, показаны правильный ответ и пояснение", async () => {
   await fresh();
   const r = await page(`
     begin();
@@ -401,8 +459,8 @@ test("Все ответы неверные → 0 из 22, показаны пр�
       allHaveRight: items.every((li, i) => li.textContent.includes("Correct answer: " + tr(quiz.list[i].options[quiz.list[i].correctAnswer]))),
       allHaveExpl: items.every((li) => !!li.querySelector(".explanation")) };
   `);
-  eq(r.score, "0 of 22", "Счёт");
-  eq(r.bad, 22, "Ошибок в разборе");
+  eq(r.score, `0 of ${BUILTIN_COUNT}`, "Счёт");
+  eq(r.bad, BUILTIN_COUNT, "Ошибок в разборе");
   eq(r.allHaveRight, true, "В каждом пункте разбора есть правильный ответ");
   eq(r.allHaveExpl, true, "В каждом пункте разбора есть пояснение");
 });
@@ -416,7 +474,7 @@ test("«Try again» сбрасывает ответы и начинает с п�
     return { screen: currentScreen, index: quiz.index, answered: quiz.answers.filter((a) => a !== null).length,
       next: $$("btn-next").disabled, progress: $$("progress-text").textContent };
   `);
-  eq(r, { screen: "quiz", index: 0, answered: 0, next: true, progress: "Question 1 of 22" }, "Состояние после перезапуска");
+  eq(r, { screen: "quiz", index: 0, answered: 0, next: true, progress: `Question 1 of ${BUILTIN_COUNT}` }, "Состояние после перезапуска");
 });
 
 test("Без имени тест не начинается", async () => {
@@ -470,7 +528,7 @@ test("Вопросы перемешиваются при каждом новом
       notOriginal: orders.some((o) => o.join(",") !== all)
     };
   `);
-  eq(r.sameSet, true, "В каждом запуске все 22 вопроса без повторов");
+  eq(r.sameSet, true, "В каждом запуске все вопросы без повторов");
   assert(r.distinct >= 3, `Порядок должен меняться между запусками (разных порядков: ${r.distinct} из 4)`);
   eq(r.notOriginal, true, "Порядок не совпадает с исходным");
 });
@@ -502,8 +560,8 @@ test("Варианты ответа перемешиваются, правиль
   eq(r.mismatches, 0, "Правильный вариант после перемешивания тот же");
   eq(r.badSets, 0, "Набор вариантов не меняется");
   assert(r.distinctSessions >= 3, `Порядок вариантов меняется между запусками (разных: ${r.distinctSessions} из 4)`);
-  assert(r.moved >= 18, `Варианты переставляются почти во всех вопросах (${r.moved} из 22)`);
-  eq(r.score, "22 of 22", "Ответы по исходному правильному тексту засчитываются");
+  assert(r.moved >= Math.round(BUILTIN_COUNT * 0.8), `Варианты переставляются почти во всех вопросах (${r.moved} из ${BUILTIN_COUNT})`);
+  eq(r.score, `${BUILTIN_COUNT} of ${BUILTIN_COUNT}`, "Ответы по исходному правильному тексту засчитываются");
 });
 
 test("«Try again» тоже перемешивает вопросы", async () => {
@@ -573,9 +631,9 @@ test("Печатная версия (PDF): только итоги, белый �
     eq(r.sheetBg, "rgb(255, 255, 255)", "Белый лист при печати");
     eq({ toolbar: r.toolbar, footer: r.footer, offer: r.offer, buttons: r.buttons },
       { toolbar: false, footer: false, offer: false, buttons: false }, "Кнопки и панели скрыты при печати");
-    eq(r.items, 22, "В PDF все 22 пункта разбора, несмотря на фильтр");
+    eq(r.items, BUILTIN_COUNT, "В PDF все пункты разбора, несмотря на фильтр");
     eq(r.name, "Print Test", "Имя в шапке PDF");
-    eq(r.map, 22, "Лист ответов в PDF");
+    eq(r.map, BUILTIN_COUNT, "Лист ответов в PDF");
   } finally {
     await cdp.send("Emulation.setEmulatedMedia", { media: "" });
   }
@@ -610,95 +668,38 @@ test("Тёмная тема реально меняет цвета", async () =>
   assert(r.light !== r.dark, `Фон одинаковый в обеих темах: ${r.light}`);
 });
 
-test("Форма своих вопросов проверяет ввод", async () => {
+test("Своих вопросов больше нет: ни кнопок, ни экрана, старые сохранённые не попадают в тест", async () => {
   await fresh();
-  const r = await page(`
-    $$("btn-editor").click();
-    return [
-      addCustom("", ["a", "b"], 0),
-      addCustom("Q?", ["a", ""], 0),
-      addCustom("Q?", ["a", "b"], -1),
-      JSON.parse(localStorage.getItem("izmirQuiz.custom") || "[]").length
-    ];
-  `);
-  eq(r, ["Enter the question text.", "Fill in at least two answer options.", "Mark the correct answer.", 0],
-    "Сообщения валидации и пустое хранилище");
-});
-
-test("Свой вопрос сохраняется, переживает перезагрузку и попадает в тест", async () => {
-  await fresh();
-  const saved = await page(`$$("btn-editor").click(); return addCustom("My own question?", ["Alpha", "Beta", "Gamma", "Delta"], 3, "Because.");`);
-  eq(saved, "Question saved.", "Сообщение о сохранении");
+  await page(`localStorage.setItem("izmirQuiz.custom", JSON.stringify([{ question: "Old own?", options: ["a", "b"], correctAnswer: 0 }]));`);
   await reload();
   const r = await page(`
-    const count = $$("start-count").textContent;
+    const ui = { editor: !!$$("screen-editor"), buttons: document.querySelectorAll("#btn-editor, #btn-result-editor, #btn-export, #btn-import").length,
+      text: /my questions|your own/i.test(document.body.innerText), count: $$("start-count").textContent };
     begin();
     answerAll((q) => q.correctAnswer);
-    const own = [...document.querySelectorAll(".review-item")].find((li) => li.textContent.includes("My own question?"));
-    return { count, score: $$("score").textContent, last: own ? own.textContent : "", own: !!(own && own.querySelector(".badge.own")) };
+    return { ...ui, score: $$("score").textContent, old: $$("review").textContent.includes("Old own?") };
   `);
-  eq(r.count, "Questions: 23 (including 1 of your own)", "Счётчик со своими вопросами");
-  eq(r.score, "23 of 23", "Свой вопрос входит в счёт");
-  assert(r.last.includes("My own question?") && r.last.includes("Delta") && r.last.includes("Because."), "Свой вопрос в разборе");
-  assert(r.own, "Метка «My question»");
+  eq(r, { editor: false, buttons: 0, text: false, count: `Questions: ${BUILTIN_COUNT}`, score: `${BUILTIN_COUNT} of ${BUILTIN_COUNT}`, old: false },
+    "Функция своих вопросов убрана");
 });
 
-test("Удаление одного вопроса сохраняется после перезагрузки", async () => {
-  await fresh();
-  await page(`$$("btn-editor").click(); addCustom("First?", ["a","b"], 0); addCustom("Second?", ["a","b"], 1);`);
-  const msg = await page(`document.querySelector("#custom-list .btn-danger").click(); return $$("list-msg").textContent;`);
-  eq(msg, "Question deleted.", "Сообщение об удалении");
-  await reload();
-  const r = await page(`$$("btn-editor").click(); return { stored: JSON.parse(localStorage.getItem("izmirQuiz.custom")).map((q) => q.question), items: $$("custom-list").textContent };`);
-  eq(r.stored, ["Second?"], "В хранилище остался только второй вопрос");
-  assert(r.items.includes("Second?") && !r.items.includes("First?"), "Список после перезагрузки");
-});
-
-test("«Delete all» удаляет все свои вопросы навсегда", async () => {
-  await fresh();
-  await page(`$$("btn-editor").click(); addCustom("A?", ["a","b"], 0); addCustom("B?", ["a","b"], 0);`);
-  const r1 = await page(`const shown = !$$("btn-delete-all").hidden; $$("btn-delete-all").click();
-    return { shown, msg: $$("list-msg").textContent, hidden: $$("btn-delete-all").hidden };`);
-  eq(r1, { shown: true, msg: "All your questions have been deleted.", hidden: true }, "Удаление всех");
-  await reload();
-  eq(await page(`return [localStorage.getItem("izmirQuiz.custom"), $$("start-count").textContent];`),
-    ["[]", "Questions: 22"], "После перезагрузки вопросов нет");
-});
-
-test("Отмена в окне подтверждения ничего не удаляет", async () => {
-  await fresh();
+test("Вопросы из .docx: симуляция, опрос, взгляды сторон, прогнозы", async () => {
   const r = await page(`
-    $$("btn-editor").click(); addCustom("Keep me?", ["a","b"], 0);
-    window.confirm = () => false;
-    document.querySelector("#custom-list .btn-danger").click();
-    $$("btn-delete-all").click();
-    return JSON.parse(localStorage.getItem("izmirQuiz.custom")).length;
+    const answer = (part) => { const q = QUESTIONS.find((x) => x.question.includes(part)); return q ? q.options[q.correctAnswer] : null; };
+    return [
+      answer("how old is the player at Stage 1"),
+      answer("willing to leave Izmir"),
+      answer("parents or siblings work"),
+      answer("Turkish firms report"),
+      answer("minimum wage subsidy change"),
+      answer("between 2019 and 2025"),
+      answer("Statista forecast"),
+      answer("IZKA report")
+    ];
   `);
-  eq(r, 1, "Вопрос не должен удаляться при отмене");
-});
-
-test("Экспорт и импорт JSON; некорректный JSON отклоняется", async () => {
-  await fresh();
-  const r = await page(`
-    $$("btn-editor").click();
-    addCustom("Export me?", ["x","y"], 1, "Why");
-    $$("btn-export").click();
-    const json = $$("json-box").value;
-    $$("btn-import").click();
-    const afterImport = [$$("json-msg").textContent, JSON.parse(localStorage.getItem("izmirQuiz.custom")).length];
-    $$("json-box").value = "{ not json";
-    $$("btn-import").click();
-    const bad1 = $$("json-msg").textContent;
-    $$("json-box").value = JSON.stringify([{ question: "Q", options: ["only one"], correctAnswer: 0 }]);
-    $$("btn-import").click();
-    const bad2 = $$("json-msg").textContent;
-    return { parsed: JSON.parse(json), afterImport, bad1, bad2, total: JSON.parse(localStorage.getItem("izmirQuiz.custom")).length };
-  `);
-  eq(r.parsed, [{ question: "Export me?", options: ["x", "y"], correctAnswer: 1, explanation: "Why" }], "Экспортированный JSON");
-  eq(r.afterImport, ["Imported questions: 1.", 2], "Импорт");
-  eq(r.bad1, "Could not import: the text is not a valid list of questions.", "Ошибка разбора JSON");
-  eq(r.bad2, r.bad1, "Ошибка для вопроса с одним вариантом");
-  eq(r.total, 2, "Некорректный импорт не должен ничего добавить");
+  eq(r, ["17", "100%", "A multinational corporation (as an expatriate/assigned staff)", "54%",
+    "It rose from 1,000 to 1,270 Turkish Lira", "It fell from 25% to 15%", "It will increase by 0.9 percentage points", "COVID-19"],
+    "Правильные ответы по тексту .docx");
 });
 
 test("Повреждённые данные в хранилище не ломают страницу", async () => {
@@ -707,40 +708,21 @@ test("Повреждённые данные в хранилище не лома�
   await reload();
   const r = await page(`return { count: $$("start-count").textContent, lang: document.documentElement.lang,
     theme: document.documentElement.dataset.theme, start: !$$("screen-start").hidden };`);
-  eq(r.count, "Questions: 22", "Повреждённые вопросы игнорируются");
+  eq(r.count, `Questions: ${BUILTIN_COUNT}`, "Старый ключ своих вопросов игнорируется");
   eq(r.lang, "en", "Старый ключ языка игнорируется");
   assert(["light", "dark"].includes(r.theme), "Неизвестная тема → светлая или тёмная");
   eq(r.start, true, "Стартовый экран показан");
 });
 
-test("Текст из своих вопросов выводится как текст (нет внедрения HTML)", async () => {
-  await fresh();
-  const r = await page(`
-    window.__xss = false;
-    $$("btn-editor").click();
-    addCustom('<img src=x onerror="window.__xss=true">', ['<b>bold</b>', "plain"], 0, "<script>window.__xss=true<\/script>");
-    $$("btn-editor-back").click();
-    begin();
-    answerAll((q) => q.correctAnswer);
-    await new Promise((r) => setTimeout(r, 200));
-    return { xss: window.__xss, imgs: document.querySelectorAll("#review img, #custom-list img").length,
-      bold: document.querySelectorAll("#review b").length,
-      shown: document.querySelector(".review-item .badge.own").closest(".review-item").querySelector(".review-q").textContent };
-  `);
-  eq(r.xss, false, "Код из данных выполнился");
-  eq(r.imgs + r.bold, 0, "HTML из данных превратился в элементы");
-  assert(r.shown.includes("<img src=x"), "Текст должен показываться как есть");
-});
-
-test("Сброс сохранённых данных очищает тему, имя и вопросы", async () => {
+test("Сброс сохранённых данных очищает тему, имя и старые ключи", async () => {
   await fresh();
   await page(`localStorage.setItem("izmirQuiz.lang", "ru"); begin("Ann Reset"); showScreen("start");
-    $$("btn-theme").click(); $$("btn-editor").click(); addCustom("Q?", ["a","b"], 0); $$("btn-reset").click();`);
+    localStorage.setItem("izmirQuiz.custom", "[]"); $$("btn-theme").click(); $$("btn-reset").click();`);
   const r = await page(`return { keys: Object.keys(localStorage).filter((k) => k.startsWith("izmirQuiz")),
     name: $$("student-name").value, count: $$("start-count").textContent, screen: currentScreen };`);
-  eq(r, { keys: [], name: "", count: "Questions: 22", screen: "start" }, "Состояние после сброса");
+  eq(r, { keys: [], name: "", count: `Questions: ${BUILTIN_COUNT}`, screen: "start" }, "Состояние после сброса");
   await reload();
-  eq(await page(`return [$$("student-name").value, $$("start-count").textContent];`), ["", "Questions: 22"], "После перезагрузки");
+  eq(await page(`return [$$("student-name").value, $$("start-count").textContent];`), ["", `Questions: ${BUILTIN_COUNT}`], "После перезагрузки");
 });
 
 test("Без хранилища страница работает и показывает предупреждение", async () => {
@@ -752,16 +734,12 @@ test("Без хранилища страница работает и показ�
     const r = await page(`
       const notice = !$$("storage-notice").hidden;
       $$("btn-theme").click();
-      $$("btn-editor").click();
-      const msg = addCustom("Q?", ["a","b"], 0);
-      $$("btn-editor-back").click();
       begin();
       answerAll((q) => q.correctAnswer);
-      return { notice, msg, score: $$("score").textContent };
+      return { notice, score: $$("score").textContent };
     `);
     eq(r.notice, true, "Предупреждение должно быть видно");
-    assert(r.msg.startsWith("Could not save"), "Сообщение о невозможности сохранить");
-    eq(r.score, "23 of 23", "Тест проходится и без хранилища");
+    eq(r.score, `${BUILTIN_COUNT} of ${BUILTIN_COUNT}`, "Тест проходится и без хранилища");
   } finally {
     await cdp.send("Page.removeScriptToEvaluateOnNewDocument", { identifier });
   }
@@ -789,10 +767,9 @@ test("Мобильный экран 375 px: нет горизонтальной 
       const res = { start: overflow() };
       begin(); res.quiz = overflow();
       answerAll(() => 0); res.result = overflow();
-      $$("btn-result-editor").click(); res.editor = overflow();
       return res;
     `);
-    eq(r, { start: false, quiz: false, result: false, editor: false }, "Горизонтальная прокрутка на экранах");
+    eq(r, { start: false, quiz: false, result: false }, "Горизонтальная прокрутка на экранах");
   } finally {
     await cdp.send("Emulation.clearDeviceMetricsOverride");
   }

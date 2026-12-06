@@ -8,9 +8,10 @@ Interactive quiz based on a school research project about youth unemployment in 
 - Styled as a paper exam sheet on a blue desk; English (original language) only.
 - Write your name on the form before starting; it appears in the sheet header.
 - Questions and answer options are shuffled every session; each answer is graded at once and locked.
+- "Skip — answer later": skipped questions come back after the rest; the result appears once all are answered.
 - Results: answer sheet of right/wrong marks, full review, and "Save as PDF".
+- 20 questions: the career simulation, survey results, views of residents, businesses and the government, causes and forecasts.
 - Light and dark themes.
-- Add your own questions (saved in your browser), export/import them as JSON.
 - One self-contained `index.html`: no server, libraries or network requests.
 
 ## Run locally / Запуск
